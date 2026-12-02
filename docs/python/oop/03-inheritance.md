@@ -25,15 +25,7 @@ description: "Inheritance in Python: parent and child classes, super(), method o
 
 ## What is Inheritance?
 
-Inheritance lets a new class **reuse** everything from an existing class and add or change only what's different.
-
-- The existing class is the **parent** (also called **base class** or **superclass**).
-- The new class is the **child** (also called **derived class** or **subclass**).
-
-!!! example "Real-life analogy: family traits"
-    Children inherit features from their parents (eye colour, surname) but also have their own unique traits. A child class gets all of the parent's attributes and methods for free, and can add new ones or change existing ones.
-
-Without inheritance, similar classes repeat the same code:
+Two kinds of people use a training app: students and trainers. Both have a name and an email, and both log in. A first attempt writes each class separately:
 
 ```python
 class Student:
@@ -53,7 +45,17 @@ class Trainer:
         return f"{self.name} logged in"
 ```
 
-If the login rule changes, you must remember to change it in every class. With inheritance, the shared parts live in **one** parent class:
+If the login rule changes, you must remember to change it in every class. Miss one, and you have a bug.
+
+**Inheritance** fixes this. It lets a new class **reuse** everything from an existing class and add or change only what's different.
+
+- The existing class is the **parent** (also called **base class** or **superclass**).
+- The new class is the **child** (also called **derived class** or **subclass**).
+
+!!! example "Real-life analogy: roles in an app"
+    Think of any app you use. Every account is a user: it has a name and it can log in. A seller or an admin is still a user, and can do everything a user can, plus a few extra things. Nobody rebuilds login for the admin. The admin role starts from "user" and adds to it. That is what a child class does with its parent.
+
+With inheritance, the shared parts live in **one** parent class:
 
 ```python
 class User:
@@ -90,6 +92,72 @@ True
 - `Student` has no code of its own, yet `s.login()` works. It was inherited.
 - `isinstance(s, User)` is `True`: a student object counts as a `User` too.
 
+### Change it once, and every child changes
+
+Now the login rule changes. Edit **only** `User.login()`:
+
+```python
+class User:
+    def __init__(self, name: str, email: str) -> None:
+        self.name = name
+        self.email = email
+
+    def login(self) -> str:
+        return f"{self.name} logged in with {self.email}"     # the only line that changed
+
+class Student(User):
+    pass
+
+class Trainer(User):
+    pass
+
+print(Student("Asha", "asha@ksr.com").login())
+print(Trainer("Kiran", "kiran@ksr.com").login())
+```
+
+```{ .text .output }
+Asha logged in with asha@ksr.com
+Kiran logged in with kiran@ksr.com
+```
+
+One edit, and both children pick it up. This is the reason inheritance exists.
+
+### A child can add its own methods
+
+A child isn't limited to what it inherits. Give `Trainer` something only trainers can do:
+
+```python
+class User:
+    def __init__(self, name: str, email: str) -> None:
+        self.name = name
+        self.email = email
+
+    def login(self) -> str:
+        return f"{self.name} logged in"
+
+class Student(User):
+    pass
+
+class Trainer(User):
+    def assign_homework(self, topic: str) -> str:
+        return f"{self.name} assigned homework on {topic}"
+
+t = Trainer("Kiran", "kiran@ksr.com")
+print(t.login())                           # inherited
+print(t.assign_homework("inheritance"))    # Trainer's own
+
+s = Student("Asha", "asha@ksr.com")
+print(s.assign_homework("inheritance"))
+```
+
+```{ .text .output }
+Kiran logged in
+Kiran assigned homework on inheritance
+AttributeError: 'Student' object has no attribute 'assign_homework'
+```
+
+Inheritance flows **one way**, from parent to child. A `Trainer` gets everything from `User`, but `User` and `Student` get nothing from `Trainer`.
+
 Inheritance models **"is-a"** relationships: a `Student` *is a* `User`, a `Car` *is a* `Vehicle`, a `SavingsAccount` *is a* `BankAccount`. If "is a" sounds wrong when you say it aloud, inheritance is probably the wrong tool.
 
 ```mermaid
@@ -99,9 +167,38 @@ flowchart TD
   U --> A["Admin<br/>+ delete_user()"]
 ```
 
+!!! question "Your turn (2 minutes)"
+    1. Add a third child, `Admin(User)`, with a method `delete_user(name)` that returns `"<admin name> deleted <name>"`.
+    2. Create an admin and call `login()` and `delete_user("Asha")`.
+    3. Predict, then check: what do `isinstance(admin, User)` and `isinstance(admin, Trainer)` print?
+
 ## Extending `__init__` with `super()`
 
-Child classes usually need extra attributes. A student has a course; a plain user doesn't. Use `super()` to call the parent's `__init__` so you don't repeat its code:
+Child classes usually need extra attributes. A student has a course; a plain user doesn't. The obvious first attempt is to give `Student` its own `__init__`. Type this and run it before you read on:
+
+```python
+class User:
+    def __init__(self, name: str, email: str) -> None:
+        self.name = name
+        self.email = email
+
+class Student(User):
+    def __init__(self, name: str, email: str, course: str) -> None:
+        self.course = course
+
+s = Student("Asha", "asha@ksr.com", "Python")
+print(s.course)
+print(s.name)
+```
+
+```{ .text .output }
+Python
+AttributeError: 'Student' object has no attribute 'name'
+```
+
+The course is there, but the name is gone. When a child defines its own `__init__`, it **replaces** the parent's, so `User.__init__` never ran and nothing set `name` or `email`.
+
+You could copy the two missing lines into `Student`, but that brings back the repetition you just removed. Instead, use `super()` to **call the parent's `__init__`**:
 
 ```python
 class User:
@@ -143,25 +240,34 @@ flowchart LR
 `self` is the **same object** the whole way through. The parent fills in its part, then the child adds its own.
 
 !!! mistake "Common Mistake: forgetting `super().__init__()`"
+    If a child object is missing an attribute that the parent sets, check the child's `__init__` first. The usual cause is a missing `super().__init__(...)` call. Make it the first line of the child's `__init__`.
+
+!!! tip "Can a child use the parent's `_protected` and `__private` attributes?"
+    In the last lesson you met `_name` (internal by convention) and `__name` (name-mangled). They behave differently in a child class:
+
     ```python
     class User:
-        def __init__(self, name: str, email: str) -> None:
-            self.name = name
-            self.email = email
+        def __init__(self, name: str) -> None:
+            self._name = name            # single underscore
+            self.__pin = 1234            # double underscore
 
     class Student(User):
-        def __init__(self, name: str, email: str, course: str) -> None:
-            self.course = course          # parent's __init__ never runs
+        def show(self) -> str:
+            return f"{self._name} {self.__pin}"
 
-    s = Student("Asha", "asha@ksr.com", "Python")
-    print(s.name)
+    print(Student("Asha").show())
     ```
 
     ```{ .text .output }
-    AttributeError: 'Student' object has no attribute 'name'
+    AttributeError: 'Student' object has no attribute '_Student__pin'
     ```
 
-    When a child defines its own `__init__`, the parent's no longer runs automatically. Call `super().__init__(...)` first.
+    `self._name` works in the child. `self.__pin` doesn't, because Python renamed it to `_User__pin` inside `User`, and inside `Student` it looks for `_Student__pin`. So use a **single underscore** for attributes that child classes are meant to use.
+
+!!! question "Your turn (3 minutes)"
+    1. Write `Trainer(User)` with one extra attribute, `subjects` (a list of strings), using `super().__init__()`.
+    2. Add a method `subject_count()` that returns how many subjects the trainer teaches.
+    3. Break it on purpose: change the call to `super().__init__(name)`. Read the error message. Which class's `__init__` is complaining?
 
 ## Method Overriding
 
@@ -204,8 +310,39 @@ Overriding gives you two choices:
 
 When you call `obj.dashboard()`, Python looks for `dashboard` on the object's own class first. If it isn't there, it looks in the parent, then the parent's parent, and so on.
 
+### Class attributes can be overridden too
+
+The same lookup applies to class attributes. A child can give a class attribute a different value:
+
+```python
+class User:
+    role = "user"
+
+    def __init__(self, name: str) -> None:
+        self.name = name
+
+    def badge(self) -> str:
+        return f"{self.name} [{self.role}]"
+
+class Admin(User):
+    role = "admin"
+
+print(User("Guest").badge())
+print(Admin("Ravi").badge())
+```
+
+```{ .text .output }
+Guest [user]
+Ravi [admin]
+```
+
+`badge()` is written once, in `User`, but `self.role` finds `Admin.role` first for an admin object. Write `self.role`, not `User.role`. Naming the class directly would ignore the child's value.
+
 !!! realworld "In Real Projects"
     Django is built on inheritance. Your models inherit from `models.Model` (getting `save()`, `delete()` and querying for free). Class-based views inherit from `ListView` or `CreateView`, and you override only methods like `get_queryset()`. In FastAPI, request schemas inherit from Pydantic's `BaseModel`.
+
+!!! question "Your turn (2 minutes)"
+    In the `dashboard` example, rename `Student`'s method to `dashbord` (a typo) and run the program again. There is no error. What does `Student("Asha").dashboard()` print now, and why? This is why a misspelled override is hard to spot.
 
 ??? question "Checkpoint A: predict the output before you expand this"
     ```python
@@ -238,15 +375,17 @@ When you call `obj.dashboard()`, Python looks for `dashboard` on the object's ow
 
 ## Types of Inheritance
 
+Inheritance comes in a few shapes. You have already built two of them. Before you read the table, look back at Part A and decide which.
+
 | Type | Shape | Example |
 |------|-------|---------|
 | **Single** | One parent → one child | `Student(User)` |
-| **Multilevel** | Grandparent → parent → child | `User → Employee → Manager` |
 | **Hierarchical** | One parent → many children | `User → Student, Trainer, Admin` |
-| **Multiple** | Many parents → one child | `class SmartPhone(Camera, Phone)` |
-| **Hybrid** | A mix of the above | Hierarchical + multiple in one design |
+| **Multilevel** | Grandparent → parent → child | `User → Employee → Manager` |
+| **Multiple** | Many parents → one child | `TeachingAssistant(Student, Trainer)` |
+| **Hybrid** | A mix of the above | `User → Student, Trainer → TeachingAssistant` |
 
-You've already used single and hierarchical inheritance in this lesson. Here are the other two.
+Single and hierarchical are the two from Part A. Here are the others.
 
 ### Multilevel
 
@@ -255,131 +394,195 @@ class User:
     def __init__(self, name: str) -> None:
         self.name = name
 
+    def describe(self) -> str:
+        return self.name
+
 class Employee(User):
     def __init__(self, name: str, salary: int) -> None:
         super().__init__(name)
         self.salary = salary
+
+    def describe(self) -> str:
+        return super().describe() + f", earns ₹{self.salary}"
 
 class Manager(Employee):
     def __init__(self, name: str, salary: int, team: list[str]) -> None:
         super().__init__(name, salary)
         self.team = team
 
+    def describe(self) -> str:
+        return super().describe() + f", leads {len(self.team)} people"
+
 m = Manager("Meena", 120000, ["Asha", "Ravi"])
-print(m.name, m.salary, m.team)
-print(isinstance(m, User))
+print(m.describe())
+print(isinstance(m, Employee), isinstance(m, User))
 ```
 
 ```{ .text .output }
-Meena 120000 ['Asha', 'Ravi']
-True
+Meena, earns ₹120000, leads 2 people
+True True
 ```
 
-Each level calls `super().__init__()` with what **its own parent** needs. `Manager` passes `name` and `salary` to `Employee`, and `Employee` passes `name` to `User`.
+- Each level calls `super().__init__()` with what **its own parent** needs. `Manager` passes `name` and `salary` to `Employee`, and `Employee` passes `name` to `User`.
+- `describe()` works the same way. Each level asks the level above for its text and adds one piece.
+- A `Manager` is an `Employee` and also a `User`. "Is-a" holds all the way up the chain.
 
 ### Multiple
 
+A teaching assistant is a student who also helps to teach. A `TeachingAssistant` *is a* `Student` and *is a* `Trainer`, so it has two parents:
+
 ```python
-class Camera:
-    def take_photo(self) -> str:
-        return "Click!"
+class User:
+    def __init__(self, name: str) -> None:
+        self.name = name
 
-class Phone:
-    def call(self, number: str) -> str:
-        return f"Calling {number}"
+class Student(User):
+    def submit(self, task: str) -> str:
+        return f"{self.name} submitted {task}"
 
-class SmartPhone(Camera, Phone):
+class Trainer(User):
+    def grade(self, task: str) -> str:
+        return f"{self.name} graded {task}"
+
+class TeachingAssistant(Student, Trainer):
     pass
 
-sp = SmartPhone()
-print(sp.take_photo())
-print(sp.call("98765 43210"))
+ta = TeachingAssistant("Divya")
+print(ta.submit("project 1"))     # from Student
+print(ta.grade("quiz 2"))         # from Trainer
+print(isinstance(ta, Student), isinstance(ta, Trainer), isinstance(ta, User))
 ```
 
 ```{ .text .output }
-Click!
-Calling 98765 43210
+Divya submitted project 1
+Divya graded quiz 2
+True True True
 ```
 
-A `SmartPhone` gets the methods of both parents. That's simple while the parents have different method names. The interesting question is what happens when they don't.
+A `TeachingAssistant` gets the methods of both parents. Draw the classes and you get a diamond:
+
+```mermaid
+flowchart TD
+  U["User"] --> S["Student"]
+  U --> T["Trainer"]
+  S --> TA["TeachingAssistant"]
+  T --> TA
+```
+
+This design is also **hybrid**: hierarchical at the top (one `User`, two children) and multiple at the bottom (two parents, one child).
+
+!!! question "Your turn (2 minutes)"
+    Without scrolling up, name the type of inheritance in each line: `Car(Vehicle)`; `Vehicle → Car → ElectricCar`; `Vehicle → Car, Bike, Truck`; `FlyingCar(Car, Plane)`. Then draw the class diagram for the last one.
+
+Multiple inheritance is simple while the parents have different method names. The interesting question is what happens when they don't.
 
 ## The Method Resolution Order (MRO)
 
-Suppose both parents define a method with the **same name**:
+Suppose `User`, `Student` and `Trainer` all define `dashboard()`. Which one does a teaching assistant get? Predict before you run it.
 
 ```python
-class Camera:
-    def start(self) -> str:
-        return "Camera ready"
+class User:
+    def __init__(self, name: str) -> None:
+        self.name = name
 
-class Phone:
-    def start(self) -> str:
-        return "Phone ready"
+    def dashboard(self) -> str:
+        return "User dashboard"
 
-class SmartPhone(Camera, Phone):
+class Student(User):
+    def dashboard(self) -> str:
+        return "Student dashboard: courses and assignments"
+
+class Trainer(User):
+    def dashboard(self) -> str:
+        return "Trainer dashboard: batches and grading"
+
+class TeachingAssistant(Student, Trainer):
     pass
 
-class OfficePhone(Phone, Camera):
-    pass
-
-print(SmartPhone().start())
-print(OfficePhone().start())
-print([cls.__name__ for cls in SmartPhone.__mro__])
+ta = TeachingAssistant("Divya")
+print(ta.dashboard())
+print([cls.__name__ for cls in TeachingAssistant.__mro__])
 ```
 
 ```{ .text .output }
-Camera ready
-Phone ready
-['SmartPhone', 'Camera', 'Phone', 'object']
+Student dashboard: courses and assignments
+['TeachingAssistant', 'Student', 'Trainer', 'User', 'object']
 ```
 
-Python searches classes in a fixed order called the **Method Resolution Order (MRO)**: the class itself first, then its parents **from left to right** as written in the brackets. The first match wins.
+Python searches classes in a fixed order called the **Method Resolution Order (MRO)**. The first match wins. The order follows three rules:
 
-- `SmartPhone(Camera, Phone)` finds `Camera.start()` first.
-- `OfficePhone(Phone, Camera)` finds `Phone.start()` first.
+1. The class itself comes first.
+2. Then its parents, **from left to right** as written in the brackets.
+3. A shared parent comes **after all of its children**.
+
+- `TeachingAssistant(Student, Trainer)` lists `Student` first, so `Student.dashboard()` wins.
+- `User` is the parent of both `Student` and `Trainer`, so it waits until both have been checked. It appears **once**, not twice.
 - `ClassName.__mro__` shows the exact order. Every class ends at `object`, the parent of all classes in Python.
 
-??? note "Going deeper: the diamond problem (optional)"
-    When two parents share the same grandparent, the shape is a diamond:
+The diamond shape raises two questions: which path does a method call take, and does the shared parent run twice? This is called the **diamond problem**. The MRO is Python's answer: one fixed order, with every class in it exactly once.
 
-    ```mermaid
-    flowchart TD
-      D["Device"] --> C["Camera"]
-      D --> P["Phone"]
-      C --> S["SmartPhone"]
-      P --> S
-    ```
+!!! question "Your turn (2 minutes)"
+    Change the class line to `class TeachingAssistant(Trainer, Student):`. Predict the new output of both `print` lines, then run it. Which of the three rules changed the result?
+
+!!! tip "Class activity: act out the MRO"
+    Four people stand as `TeachingAssistant`, `Student`, `Trainer` and `User`, in MRO order. A fifth person "calls" a method by handing a note to `TeachingAssistant`. Each class either answers ("I have it") or passes the note to the next person. Try it with `dashboard()`, then with `login()`, which only `User` has.
+
+??? note "Going deeper: what `super()` really means (optional)"
+    Let every class in the diamond extend `describe()` with `super()`:
 
     ```python
-    class Device:
-        def info(self) -> str:
-            return "Device"
+    class User:
+        def describe(self) -> str:
+            return "User"
 
-    class Camera(Device):
-        def info(self) -> str:
-            return "Camera > " + super().info()
+    class Student(User):
+        def describe(self) -> str:
+            return "Student > " + super().describe()
 
-    class Phone(Device):
-        def info(self) -> str:
-            return "Phone > " + super().info()
+    class Trainer(User):
+        def describe(self) -> str:
+            return "Trainer > " + super().describe()
 
-    class SmartPhone(Camera, Phone):
-        def info(self) -> str:
-            return "SmartPhone > " + super().info()
+    class TeachingAssistant(Student, Trainer):
+        def describe(self) -> str:
+            return "TeachingAssistant > " + super().describe()
 
-    print(SmartPhone().info())
-    print([cls.__name__ for cls in SmartPhone.__mro__])
+    print(TeachingAssistant().describe())
     ```
 
     ```{ .text .output }
-    SmartPhone > Camera > Phone > Device
-    ['SmartPhone', 'Camera', 'Phone', 'Device', 'object']
+    TeachingAssistant > Student > Trainer > User
     ```
 
-    Two things to notice. `Device.info()` runs only **once**, even though two parents inherit from it. And `super()` inside `Camera` calls `Phone`, which is not `Camera`'s parent. `super()` really means "the **next class in the MRO**", not "my parent". For single inheritance the two are the same, which is why you could think of it as "the parent" until now.
+    Two things to notice. `User.describe()` runs only **once**, even though two parents inherit from it. And `super()` inside `Student` calls `Trainer`, which is not `Student`'s parent. `super()` really means "the **next class in the MRO**", not "my parent". For single inheritance the two are the same, which is why you could think of it as "the parent" until now.
+
+!!! mistake "Common Mistake: expecting both parents' `__init__` to run"
+    ```python
+    class Student:
+        def __init__(self) -> None:
+            self.course = "Python"
+
+    class Trainer:
+        def __init__(self) -> None:
+            self.subjects = ["SQL"]
+
+    class TeachingAssistant(Student, Trainer):
+        pass
+
+    ta = TeachingAssistant()
+    print(ta.course)
+    print(ta.subjects)
+    ```
+
+    ```{ .text .output }
+    Python
+    AttributeError: 'TeachingAssistant' object has no attribute 'subjects'
+    ```
+
+    `__init__` is looked up like any other method: the first one in the MRO wins, so only `Student.__init__` runs. Making every parent's `__init__` run takes careful use of `super()` in each class. As a beginner, keep `__init__` in one parent only, as the examples above do with `User`.
 
 !!! tip "Use multiple inheritance sparingly"
-    It's powerful but can get confusing. In practice it's mostly used for small "mixin" classes that add one feature, such as Django's `LoginRequiredMixin`.
+    It's powerful but can get confusing. In practice it's mostly used for small "mixin" classes that add **one ability** and have no `__init__`, such as Django's `LoginRequiredMixin`. A mixin reads as "can do", not "is a": a view with `LoginRequiredMixin` *can* check that the user is logged in.
 
 ??? question "Checkpoint B: predict the output before you expand this"
     ```python
@@ -408,7 +611,7 @@ Python searches classes in a fixed order called the **Method Resolution Order (M
     ['D', 'B', 'C', 'A', 'object']
     ```
 
-    Many people expect `A`, reasoning "D → B → B's parent A". But the MRO checks **all the children before the shared parent**: D, then B (no `hello`), then C (found). When in doubt, print `__mro__`.
+    Many people expect `A`, reasoning "D → B → B's parent A". But rule 3 says a shared parent comes **after all of its children**: D, then B (no `hello`), then C (found). When in doubt, print `__mro__`.
 
 ## Common Mistakes
 
@@ -420,6 +623,9 @@ Python searches classes in a fixed order called the **Method Resolution Order (M
 | Overriding with a typo (`dashbord`) | Parent method still runs | Use the exact same name |
 | `super.__init__()` (missing `()` after `super`) | `TypeError: descriptor '__init__' of 'super' object needs an argument` | `super().__init__()` |
 | Forgetting `return` when extending: `super().dashboard()` alone | Method returns `None` | `return super().dashboard() + ...` |
+| Using `self.__attr` from the parent inside a child | `AttributeError: ... no attribute '_Child__attr'` | Use a single underscore for attributes children need |
+| Naming the class for a class attribute (`Parent.LIMIT`) | A child's own `LIMIT` is ignored | Use `self.LIMIT` |
+| Two parents that each have an `__init__` | Only the first parent's `__init__` runs | Keep `__init__` in one parent; use mixins without `__init__` |
 | Inheriting only to reuse one method | Awkward "is-a" that isn't true | Use composition (next lesson) |
 
 ## Practice Exercises
@@ -439,6 +645,63 @@ Python searches classes in a fixed order called the **Method Resolution Order (M
 **Challenge**
 
 7. Model salaries: `Employee` has `name` and `base_salary` and a method `annual_pay()` returning 12 × base. `Manager` adds `bonus` and extends `annual_pay()` with `super()`. `Director` inherits from `Manager`, adds `stock_value` and extends it again. Add `__str__` once, in `Employee`, that prints the class name, the person's name and the annual pay, and check that it works for all three without being overridden.
+
+**Debug and refactor** (good in pairs)
+
+8. This program has **three** bugs. Find and fix them without changing the last three lines. Expected output: `Ravi (ravi@ksr.com)`, then `Ravi (ravi@ksr.com) teaches Python`, then `Python`.
+
+    ```python
+    class Person:
+        def __init__(self, name: str, email: str) -> None:
+            self.name = name
+            self.email = email
+
+        def describe(self) -> str:
+            return f"{self.name} ({self.email})"
+
+    class Trainer(Person):
+        def __init__(self, name: str, email: str, subject: str) -> None:
+            self.subject = subject
+
+        def descibe(self) -> str:
+            super().describe() + f" teaches {self.subject}"
+
+    t = Trainer("Ravi", "ravi@ksr.com", "Python")
+    print(Person("Ravi", "ravi@ksr.com").describe())
+    print(t.describe())
+    print(t.subject)
+    ```
+
+9. These two classes repeat each other. Refactor them so the shared code lives in one parent class, `Notification`, and each child keeps only what is different. The output must stay the same.
+
+    ```python
+    class EmailNotification:
+        def __init__(self, to: str, message: str) -> None:
+            self.to = to
+            self.message = message
+
+        def preview(self) -> str:
+            return f"To {self.to}: {self.message[:20]}"
+
+        def send(self) -> str:
+            return f"Emailing {self.to}: {self.message}"
+
+    class SmsNotification:
+        def __init__(self, to: str, message: str) -> None:
+            self.to = to
+            self.message = message
+
+        def preview(self) -> str:
+            return f"To {self.to}: {self.message[:20]}"
+
+        def send(self) -> str:
+            return f"Texting {self.to}: {self.message}"
+
+    for n in [EmailNotification("asha@ksr.com", "Class starts at 9"),
+              SmsNotification("98765 43210", "Class starts at 9")]:
+        print(n.preview())
+        print(n.send())
+    ```
 
 ??? success "Solution 1, 2 and 3: Vehicle"
 
@@ -514,8 +777,8 @@ Python searches classes in a fixed order called the **Method Resolution Order (M
         MIN_BALANCE = 1000
 
         def withdraw(self, amount: float) -> None:
-            if self.balance - amount < SavingsAccount.MIN_BALANCE:
-                raise ValueError(f"Balance cannot go below ₹{SavingsAccount.MIN_BALANCE}")
+            if self.balance - amount < self.MIN_BALANCE:
+                raise ValueError(f"Balance cannot go below ₹{self.MIN_BALANCE}")
             super().withdraw(amount)        # the parent does the rest
 
     acc = SavingsAccount("Asha", 5000)
@@ -523,6 +786,8 @@ Python searches classes in a fixed order called the **Method Resolution Order (M
     print(acc.balance)                      # 2000
     acc.withdraw(1500)                      # ValueError: Balance cannot go below ₹1000
     ```
+
+    `self.MIN_BALANCE`, not `SavingsAccount.MIN_BALANCE`: a child such as `StudentAccount(SavingsAccount)` can then set its own `MIN_BALANCE = 0` and reuse `withdraw()` unchanged.
 
 ??? success "Solution 6: Logger and Saver"
 
@@ -587,6 +852,67 @@ Python searches classes in a fixed order called the **Method Resolution Order (M
 
     `__str__` is written once in `Employee`, but `self.annual_pay()` runs the version that belongs to each object's own class. `type(self).__name__` gives the name of that class.
 
+??? success "Solution 8: three bugs"
+
+    ```python
+    class Person:
+        def __init__(self, name: str, email: str) -> None:
+            self.name = name
+            self.email = email
+
+        def describe(self) -> str:
+            return f"{self.name} ({self.email})"
+
+    class Trainer(Person):
+        def __init__(self, name: str, email: str, subject: str) -> None:
+            super().__init__(name, email)       # bug 1: the parent's __init__ never ran
+            self.subject = subject
+
+        def describe(self) -> str:              # bug 2: the name was misspelled as descibe
+            return super().describe() + f" teaches {self.subject}"   # bug 3: missing return
+
+    t = Trainer("Ravi", "ravi@ksr.com", "Python")
+    print(Person("Ravi", "ravi@ksr.com").describe())
+    print(t.describe())
+    print(t.subject)
+    # Ravi (ravi@ksr.com)
+    # Ravi (ravi@ksr.com) teaches Python
+    # Python
+    ```
+
+    Only bug 1 gives an error message. Bugs 2 and 3 are silent: the program runs and prints the wrong thing. Fix them in the order Python shows them to you, and run the program after each fix.
+
+??? success "Solution 9: Notification"
+
+    ```python
+    class Notification:
+        def __init__(self, to: str, message: str) -> None:
+            self.to = to
+            self.message = message
+
+        def preview(self) -> str:
+            return f"To {self.to}: {self.message[:20]}"
+
+    class EmailNotification(Notification):
+        def send(self) -> str:
+            return f"Emailing {self.to}: {self.message}"
+
+    class SmsNotification(Notification):
+        def send(self) -> str:
+            return f"Texting {self.to}: {self.message}"
+
+    for n in [EmailNotification("asha@ksr.com", "Class starts at 9"),
+              SmsNotification("98765 43210", "Class starts at 9")]:
+        print(n.preview())
+        print(n.send())
+    # To asha@ksr.com: Class starts at 9
+    # Emailing asha@ksr.com: Class starts at 9
+    # To 98765 43210: Class starts at 9
+    # Texting 98765 43210: Class starts at 9
+    ```
+
+    The children need no `__init__` at all, because they add no attributes. Only `send()` differs, so only `send()` stays in each child.
+
 !!! note "Mini Assignment"
     Extend your class-based `student_manager`: create a base `Person` class (name, email, a `describe()` method) and two children, `Student` (adds roll number and marks) and `Trainer` (adds subjects). Both children must call `super().__init__()` and override `describe()` by extending the parent's text. You'll group them into a `Batch` in the next lesson.
 
@@ -605,7 +931,7 @@ Python searches classes in a fixed order called the **Method Resolution Order (M
     Single (one parent, one child), multilevel (a chain), hierarchical (one parent, many children), multiple (many parents, one child) and hybrid (a combination).
 
 !!! interview "5. What is MRO?"
-    The Method Resolution Order: the order in which Python searches classes for a method or attribute when there is inheritance, especially multiple inheritance. It uses the C3 linearisation algorithm and can be inspected with `ClassName.__mro__` or `ClassName.mro()`.
+    The Method Resolution Order: the order in which Python searches classes for a method or attribute when there is inheritance, especially multiple inheritance. The order is: the class itself, then its parents left to right, with a shared parent after all of its children. The algorithm that produces this order is called C3 linearisation (knowing the name is enough). It can be inspected with `ClassName.__mro__` or `ClassName.mro()`.
 
 !!! interview "6. What is the diamond problem and how does Python handle it?"
     When a class inherits from two classes that share a common ancestor, it's unclear which path a method call should take and whether the ancestor runs twice. Python's MRO puts every class in one fixed order with each class appearing once, and `super()` follows that order, so the shared ancestor's method runs exactly once.
@@ -622,7 +948,9 @@ Python searches classes in a fixed order called the **Method Resolution Order (M
 | `super().__init__(...)` | Run the parent's setup before adding your own |
 | Overriding | Same method name in the child; replace, or extend with `super().method()` |
 | Types | Single, multilevel, hierarchical, multiple, hybrid |
-| MRO | Class first, then parents left to right; inspect with `__mro__` |
+| Class attributes | Inherited and overridable; read them with `self.NAME` |
+| `_name` / `__name` in a child | Single underscore is usable in children; double underscore is not |
+| MRO | Class first, then parents left to right, a shared parent after all its children; inspect with `__mro__` |
 | `super()` | Really "the next class in the MRO" |
 | Mixins | The main sensible use of multiple inheritance |
 
