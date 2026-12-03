@@ -18,11 +18,6 @@ description: "Inheritance in Python: parent and child classes, super(), method o
 
 **Prerequisites:** [Classes & Objects](01-classes-and-objects.md) and [Class Members & Encapsulation](02-class-members-and-encapsulation.md)
 
-!!! info "How this lesson is organised"
-    **Part A** (sections 1 to 3) covers reuse: parents, children, `super()` and overriding.
-    **Part B** (sections 4 and 5) covers the shapes inheritance can take and how Python resolves method names.
-    Inheritance is the second of the **four pillars of OOP**.
-
 ## What is Inheritance?
 
 Two kinds of people use a training app: students and trainers. Both have a name and an email, and both log in. A first attempt writes each class separately:
@@ -51,6 +46,8 @@ If the login rule changes, you must remember to change it in every class. Miss o
 
 - The existing class is the **parent** (also called **base class** or **superclass**).
 - The new class is the **child** (also called **derived class** or **subclass**).
+
+Inheritance is the second of the **four pillars of OOP**.
 
 !!! example "Real-life analogy: roles in an app"
     Think of any app you use. Every account is a user: it has a name and it can log in. A seller or an admin is still a user, and can do everything a user can, plus a few extra things. Nobody rebuilds login for the admin. The admin role starts from "user" and adds to it. That is what a child class does with its parent.

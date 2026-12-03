@@ -18,10 +18,6 @@ description: "Class attributes, class methods, static methods, encapsulation wit
 
 **Prerequisites:** [Classes & Objects](01-classes-and-objects.md)
 
-!!! info "How this lesson is organised"
-    **Part A** (sections 1 to 4) covers things that belong to the **class** rather than to one object.
-    **Part B** (sections 5 to 9) covers **encapsulation**, the first of the four pillars of OOP, and how to present objects well.
-
 !!! tip "Type hints from here on"
     From this lesson onward, class code uses the type hints you learned in [Arguments & Return Values](../functions/02-arguments-and-return-values.md): `name: str`, `-> float`, and `-> None` for methods that return nothing. They don't change how the code runs. They make it easier to read, and FastAPI depends on them later.
 
@@ -243,7 +239,7 @@ print(account.balance)
 !!! example "Real-life analogy: an ATM"
     You can't open the bank's vault and change your balance. You use the ATM's buttons: deposit, withdraw, check balance. Each button checks the rules first (correct PIN, enough money). The vault is the **data**, the buttons are the **methods**, and the machine around them is **encapsulation**.
 
-Encapsulation is the first of the **four pillars of OOP**. The other three (inheritance, polymorphism and abstraction) come in the next two lessons.
+Encapsulation is the first of the **four pillars of OOP**. The other three (inheritance, polymorphism and abstraction) come in the next three lessons.
 
 ## Public, Protected and Private Names
 

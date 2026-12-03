@@ -18,11 +18,6 @@ description: "Object-oriented programming in Python: classes, objects, __init__,
 
 **Prerequisites:** [Functions & Modules](../functions/index.md), especially [Functions](../functions/01-functions.md) and [Dictionaries](../foundation/12-dictionaries.md).
 
-!!! info "How this lesson is organised"
-    **Part A** (sections 1 to 3) builds the idea: what a class is and how an object gets its data.
-    **Part B** (sections 4 to 6) adds behaviour: methods, a real-world class and printing.
-    Each part ends with a short **checkpoint**. Try it before moving on.
-
 ## What is Object-Oriented Programming?
 
 So far, you've stored data in variables and dictionaries and written separate functions to work on it:

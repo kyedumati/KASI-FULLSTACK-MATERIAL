@@ -18,9 +18,6 @@ description: "Abstraction in Python with abstract base classes (ABC and abstract
 
 **Prerequisites:** [Inheritance](03-inheritance.md) and [Polymorphism](04-polymorphism.md)
 
-!!! info "How this lesson is organised"
-    **Part A** (sections 1 and 2) covers **abstraction**, the fourth pillar of OOP. **Part B** (sections 3 and 4) covers composition, and ends with all four pillars side by side.
-
 ## What is Abstraction?
 
 Start with a small checkout. Two payment classes, and one function that uses them:
@@ -49,7 +46,7 @@ Paid ₹1500 via card (2% fee: ₹30.00)
 
 Read `checkout()` again. It knows exactly one thing about a payment object: it has `pay(amount)`. It doesn't know that a card charges a fee, and it doesn't need to. If the fee changes tomorrow, `checkout()` stays the same.
 
-That is **abstraction**: showing **what** an object can do and hiding **how** it does it.
+That is **abstraction**: showing **what** an object can do and hiding **how** it does it. It is the fourth and last of the **four pillars of OOP**.
 
 !!! example "Real-life analogy: driving a car"
     To drive, you use a steering wheel, an accelerator and a brake. You don't need to know how fuel injection or the gearbox works. And when you switch from a petrol car to an electric one, the controls are the same, even though everything under the bonnet has changed.

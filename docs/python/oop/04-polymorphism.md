@@ -17,9 +17,6 @@ description: "Polymorphism in Python: one method name with many behaviours, repl
 
 **Prerequisites:** [Inheritance](03-inheritance.md)
 
-!!! info "How this lesson is organised"
-    This lesson has one idea: **one method name, many behaviours**. Section 1 shows it with inheritance, section 2 shows it without a shared parent, and section 3 shows that Python's own `len()` and `+` work the same way. Polymorphism is the third of the four pillars of OOP.
-
 ## What is Polymorphism?
 
 **Polymorphism** ("many forms") means the **same method call** behaves differently depending on the object it's called on.
@@ -54,7 +51,7 @@ Welcome Asha: your courses and assignments
 Welcome Ravi: users, payments, reports
 ```
 
-The loop never asks "is this a student or an admin?". It calls `dashboard()` and each object answers in its own way. That is polymorphism.
+The loop never asks "is this a student or an admin?". It calls `dashboard()` and each object answers in its own way. That is polymorphism, the third of the **four pillars of OOP**.
 
 !!! example "Real-life analogy: a universal remote"
     You press the same **Power** button on a TV, an AC and a music system. Each device responds in its own way. The button (method name) is the same; the behaviour depends on the device (object).
