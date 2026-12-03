@@ -210,6 +210,11 @@ nav:
           - Props: frontend/react/03-props.md
           - Lists & Conditional Rendering: frontend/react/04-lists-conditional-rendering.md
           - State & Events: frontend/react/05-state-events.md
+          - Forms & Validation: frontend/react/06-forms-validation.md
+          - Thinking in React: frontend/react/07-thinking-in-react.md
+          - Effects & Data Fetching: frontend/react/08-effects-data-fetching.md
+          - Custom Hooks: frontend/react/09-custom-hooks.md
+          - React Router: frontend/react/10-react-router.md
   - Database:
       - database/index.md
       - MySQL:

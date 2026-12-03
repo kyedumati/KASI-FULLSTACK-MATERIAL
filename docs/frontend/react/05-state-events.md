@@ -555,7 +555,7 @@ Nothing is sent anywhere yet. Real bookings need a form and an API, which come i
 
     When you filtered, her card was **removed** from the page, and React threw its state away. When she came back, React created a **new** card, starting from `useState(false)`. State lives only as long as its component is on screen.
 
-    For "saved doctors" this is a real bug, and the header should show a saved count too. The fix is to move that state **up** into a component that stays on screen, as you did with `speciality`. That's the subject of a later lesson, *Thinking in React*.
+    For "saved doctors" this is a real bug, and the header should show a saved count too. The fix is to move that state **up** into a component that stays on screen, as you did with `speciality`. That's the subject of lesson 7, [Thinking in React](07-thinking-in-react.md).
 
 ## State vs Props
 
@@ -755,4 +755,4 @@ That's why every `useState` in this lesson sits at the very top of its component
 
 Stuck? Download the [finished project for this lesson](../../assets/frontend/react/ksr-care-lesson-05.zip).
 
-**Coming next:** Forms & Validation, where the patient fills in their details to book the slot they picked. This lesson is being added.
+**Next lesson:** [Forms & Validation](06-forms-validation.md), where the patient fills in their details to book the slot they picked.

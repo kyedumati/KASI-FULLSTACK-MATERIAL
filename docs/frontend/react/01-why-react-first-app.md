@@ -32,7 +32,7 @@ Each lesson adds one idea to the same project:
 | 4 | Lists and conditions | The full list of doctors from data |
 | 5 | State and events | A speciality filter, a save button and a slot picker |
 
-Later lessons add forms, data from an API, pages with a router, login and roles.
+Lessons 6 to 10 add a booking form, shared state, data from an API, custom hooks and pages with a router. Login and roles follow.
 
 !!! tip "You can join at any lesson"
     Every lesson starts with a download of the project **exactly as the previous lesson left it**. If you skip a lesson, or your code stops working, download that lesson's starting project and continue from there.
@@ -373,7 +373,7 @@ createRoot(document.getElementById("root")).render(
 );
 ```
 
-**Step 4. Replace the stylesheet.** Download [ksr-care.css](../../assets/frontend/react/ksr-care.css) and paste its whole content into `src/index.css`, replacing what's there. It styles everything you'll build in lessons 1 to 5, so you can concentrate on React.
+**Step 4. Replace the stylesheet.** Download [ksr-care.css](../../assets/frontend/react/ksr-care.css) and paste its whole content into `src/index.css`, replacing what's there. It styles every screen you'll build in this module, so you can concentrate on React.
 
 **Step 5. Change the page title** in `index.html`:
 
