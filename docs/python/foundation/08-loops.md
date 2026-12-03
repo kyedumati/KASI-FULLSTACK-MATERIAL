@@ -296,7 +296,7 @@ Read it like this:
 - The loop then goes round again and asks once more. It only ends when the conversion succeeds and `break` runs.
 
 !!! note "This is only a preview"
-    `try` and `except` have much more to them: other error types, `else`, `finally`, and raising your own errors. All of that comes in [Exception Handling](../oop/05-exception-handling.md). For now, this one pattern is enough to make your input loops crash-proof.
+    `try` and `except` have much more to them: other error types, `else`, `finally`, and raising your own errors. All of that comes in [Exception Handling](../oop/06-exception-handling.md). For now, this one pattern is enough to make your input loops crash-proof.
 
 ## Nested Loops
 

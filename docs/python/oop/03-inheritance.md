@@ -339,7 +339,9 @@ Ravi [admin]
 `badge()` is written once, in `User`, but `self.role` finds `Admin.role` first for an admin object. Write `self.role`, not `User.role`. Naming the class directly would ignore the child's value.
 
 !!! realworld "In Real Projects"
-    Django is built on inheritance. Your models inherit from `models.Model` (getting `save()`, `delete()` and querying for free). Class-based views inherit from `ListView` or `CreateView`, and you override only methods like `get_queryset()`. In FastAPI, request schemas inherit from Pydantic's `BaseModel`.
+    Almost every app has this shape. A food-delivery app has one `User` class, and `Customer`, `DeliveryPartner` and `RestaurantOwner` extend it. Login and profile code is written once, in `User`. Each child overrides only what is different for that role, such as its home screen.
+
+    You will meet the same idea again in the FastAPI and Django modules. Those frameworks give you ready-made parent classes, and you override one or two methods to make them your own.
 
 !!! question "Your turn (2 minutes)"
     In the `dashboard` example, rename `Student`'s method to `dashbord` (a typo) and run the program again. There is no error. What does `Student("Asha").dashboard()` print now, and why? This is why a misspelled override is hard to spot.
@@ -582,7 +584,28 @@ The diamond shape raises two questions: which path does a method call take, and 
     `__init__` is looked up like any other method: the first one in the MRO wins, so only `Student.__init__` runs. Making every parent's `__init__` run takes careful use of `super()` in each class. As a beginner, keep `__init__` in one parent only, as the examples above do with `User`.
 
 !!! tip "Use multiple inheritance sparingly"
-    It's powerful but can get confusing. In practice it's mostly used for small "mixin" classes that add **one ability** and have no `__init__`, such as Django's `LoginRequiredMixin`. A mixin reads as "can do", not "is a": a view with `LoginRequiredMixin` *can* check that the user is logged in.
+    It's powerful but can get confusing. In practice it's mostly used for small helper classes called **mixins**. A mixin adds **one ability**, has no `__init__`, and is not meant to be used on its own:
+
+    ```python
+    class User:
+        def __init__(self, name: str) -> None:
+            self.name = name
+
+    class CanPrintBadge:                      # a mixin: one ability, no __init__
+        def badge(self) -> str:
+            return f"*** {self.name} ***"
+
+    class Student(User, CanPrintBadge):
+        pass
+
+    print(Student("Asha").badge())
+    ```
+
+    ```{ .text .output }
+    *** Asha ***
+    ```
+
+    `User` is the real parent: a `Student` **is a** `User`. The mixin reads as "can do": a `Student` **can** print a badge. Exercise 6 below (`Logger` and `Saver`) uses the same idea.
 
 ??? question "Checkpoint B: predict the output before you expand this"
     ```python
@@ -626,7 +649,7 @@ The diamond shape raises two questions: which path does a method call take, and 
 | Using `self.__attr` from the parent inside a child | `AttributeError: ... no attribute '_Child__attr'` | Use a single underscore for attributes children need |
 | Naming the class for a class attribute (`Parent.LIMIT`) | A child's own `LIMIT` is ignored | Use `self.LIMIT` |
 | Two parents that each have an `__init__` | Only the first parent's `__init__` runs | Keep `__init__` in one parent; use mixins without `__init__` |
-| Inheriting only to reuse one method | Awkward "is-a" that isn't true | Use composition (next lesson) |
+| Inheriting only to reuse one method | Awkward "is-a" that isn't true | Use composition (see [Abstraction & Composition](05-abstraction-and-composition.md)) |
 
 ## Practice Exercises
 
@@ -914,7 +937,7 @@ The diamond shape raises two questions: which path does a method call take, and 
     The children need no `__init__` at all, because they add no attributes. Only `send()` differs, so only `send()` stays in each child.
 
 !!! note "Mini Assignment"
-    Extend your class-based `student_manager`: create a base `Person` class (name, email, a `describe()` method) and two children, `Student` (adds roll number and marks) and `Trainer` (adds subjects). Both children must call `super().__init__()` and override `describe()` by extending the parent's text. You'll group them into a `Batch` in the next lesson.
+    Extend your class-based `student_manager`: create a base `Person` class (name, email, a `describe()` method) and two children, `Student` (adds roll number and marks) and `Trainer` (adds subjects). Both children must call `super().__init__()` and override `describe()` by extending the parent's text. You'll use them in the next two lessons, and group them into a `Batch` in [Abstraction & Composition](05-abstraction-and-composition.md).
 
 ## Interview Questions
 
@@ -954,4 +977,4 @@ The diamond shape raises two questions: which path does a method call take, and 
 | `super()` | Really "the next class in the MRO" |
 | Mixins | The main sensible use of multiple inheritance |
 
-**Next lesson:** [Polymorphism, Abstraction & Composition](04-polymorphism-abstraction-composition.md), one interface with many behaviours.
+**Next lesson:** [Polymorphism](04-polymorphism.md), one method name with many behaviours.

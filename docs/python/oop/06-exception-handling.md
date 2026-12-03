@@ -616,4 +616,4 @@ ERROR: Division failed while calculating the average
 | Custom exception | `class MyError(Exception): pass` |
 | Best practice | Catch specific exceptions, keep `try` small, log errors |
 
-**Next lesson:** [File Handling](06-file-handling.md), reading and writing text, CSV and JSON files.
+**Next lesson:** [File Handling](07-file-handling.md), reading and writing text, CSV and JSON files.

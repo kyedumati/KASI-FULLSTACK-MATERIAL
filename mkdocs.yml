@@ -67,6 +67,14 @@ extra_javascript:
 
 plugins:
   - search
+  # Old lesson URLs, kept alive after the OOP module was renumbered.
+  - redirects:
+      redirect_maps:
+        python/oop/04-polymorphism-abstraction-composition.md: python/oop/04-polymorphism.md
+        python/oop/05-exception-handling.md: python/oop/06-exception-handling.md
+        python/oop/06-file-handling.md: python/oop/07-file-handling.md
+        python/oop/07-decorators-and-generators.md: python/oop/08-decorators-and-generators.md
+        python/oop/08-working-with-json-and-apis.md: python/oop/09-working-with-json-and-apis.md
 
 markdown_extensions:
   - admonition
@@ -145,11 +153,12 @@ nav:
           - Classes & Objects: python/oop/01-classes-and-objects.md
           - Class Members & Encapsulation: python/oop/02-class-members-and-encapsulation.md
           - Inheritance: python/oop/03-inheritance.md
-          - "Polymorphism, Abstraction & Composition": python/oop/04-polymorphism-abstraction-composition.md
-          - Exception Handling: python/oop/05-exception-handling.md
-          - File Handling: python/oop/06-file-handling.md
-          - Decorators & Generators: python/oop/07-decorators-and-generators.md
-          - Working with JSON & APIs: python/oop/08-working-with-json-and-apis.md
+          - Polymorphism: python/oop/04-polymorphism.md
+          - "Abstraction & Composition": python/oop/05-abstraction-and-composition.md
+          - Exception Handling: python/oop/06-exception-handling.md
+          - File Handling: python/oop/07-file-handling.md
+          - Decorators & Generators: python/oop/08-decorators-and-generators.md
+          - Working with JSON & APIs: python/oop/09-working-with-json-and-apis.md
       - FastAPI:
           - python/fastapi/index.md
           - Introduction to FastAPI: python/fastapi/01-introduction-to-fastapi.md

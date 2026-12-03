@@ -734,4 +734,4 @@ Replace the `log` list with `open("server.log")` and this pipeline processes a f
 | Generator expression | `(x * x for x in items)`: a lazy comprehension |
 | Pipeline | Chain generators: `messages(only_errors(read_lines(f)))` |
 
-**Next lesson:** [Working with JSON & APIs](08-working-with-json-and-apis.md), talking to real web services from Python.
+**Next lesson:** [Working with JSON & APIs](09-working-with-json-and-apis.md), talking to real web services from Python.

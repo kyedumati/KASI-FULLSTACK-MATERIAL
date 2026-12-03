@@ -16,14 +16,14 @@ Model real-world things with classes, write programs that don't crash, work with
 
 ## The Four Pillars of OOP: Your Roadmap
 
-Object-oriented programming rests on four ideas. The first four lessons teach them one at a time, and interviewers ask about them more than anything else in this module. Keep this table in mind as you go.
+Object-oriented programming rests on four ideas. Lessons 2 to 5 teach them one at a time, and interviewers ask about them more than anything else in this module. Keep this table in mind as you go.
 
 | Pillar | In one line | Everyday picture | Lesson |
 |--------|-------------|------------------|--------|
 | **Encapsulation** | Keep data and its rules together, and protect the data | An ATM: you use the buttons, not the vault | [Class Members & Encapsulation](02-class-members-and-encapsulation.md) |
 | **Inheritance** | Build a new class on top of an existing one | A child inherits family traits and adds their own | [Inheritance](03-inheritance.md) |
-| **Polymorphism** | One method name, different behaviour per object | One Power button works on a TV, an AC and a speaker | [Polymorphism, Abstraction & Composition](04-polymorphism-abstraction-composition.md) |
-| **Abstraction** | Show what something does, hide how it does it | You drive with a steering wheel, not the engine | [Polymorphism, Abstraction & Composition](04-polymorphism-abstraction-composition.md) |
+| **Polymorphism** | One method name, different behaviour per object | One Power button works on a TV, an AC and a speaker | [Polymorphism](04-polymorphism.md) |
+| **Abstraction** | Show what something does, hide how it does it | You drive with a steering wheel, not the engine | [Abstraction & Composition](05-abstraction-and-composition.md) |
 
 Before the pillars, [Classes & Objects](01-classes-and-objects.md) gives you the building blocks: what a class is and how an object holds its own data.
 
@@ -34,16 +34,17 @@ Before the pillars, [Classes & Objects](01-classes-and-objects.md) gives you the
     1. [Classes & Objects](01-classes-and-objects.md)
     1. [Class Members & Encapsulation](02-class-members-and-encapsulation.md)
     1. [Inheritance](03-inheritance.md)
-    1. [Polymorphism, Abstraction & Composition](04-polymorphism-abstraction-composition.md)
-    1. [Exception Handling](05-exception-handling.md)
-    1. [File Handling](06-file-handling.md)
-    1. [Decorators & Generators](07-decorators-and-generators.md)
-    1. [Working with JSON & APIs](08-working-with-json-and-apis.md)
+    1. [Polymorphism](04-polymorphism.md)
+    1. [Abstraction & Composition](05-abstraction-and-composition.md)
+    1. [Exception Handling](06-exception-handling.md)
+    1. [File Handling](07-file-handling.md)
+    1. [Decorators & Generators](08-decorators-and-generators.md)
+    1. [Working with JSON & APIs](09-working-with-json-and-apis.md)
 
 </div>
 
 !!! tip "How to study this module"
-    - Lessons 1 to 4 are split into **Part A** and **Part B**. Each part fits one sitting.
+    - Lessons 1, 2, 3 and 5 are split into **Part A** and **Part B**. Each part fits one sitting.
     - Try every **checkpoint** before expanding the answer. Predicting the output is the fastest way to find out what you haven't understood yet.
     - One project, `student_manager`, grows across the module. Do each mini assignment before starting the next lesson.
 
