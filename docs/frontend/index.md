@@ -47,8 +47,13 @@ Build the **KSR Store** website from a blank file to a responsive, accessible sh
     1. [Fetch & APIs](javascript/10-fetch-apis.md)
     1. [Modules, Classes, Errors & Capstone](javascript/11-modules-classes-errors-capstone.md)
 
--   React
+-   React (5 classes so far)
 
-    1. React <span class="ksr-soon">Soon</span>
+    1. [Why React & Your First App](react/01-why-react-first-app.md)
+    1. [JSX & Components](react/02-jsx-components.md)
+    1. [Props](react/03-props.md)
+    1. [Lists & Conditional Rendering](react/04-lists-conditional-rendering.md)
+    1. [State & Events](react/05-state-events.md)
+    1. Forms, APIs, Router, Login <span class="ksr-soon">Soon</span>
 
 </div>

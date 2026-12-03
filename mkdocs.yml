@@ -204,6 +204,12 @@ nav:
           - Asynchronous JavaScript: frontend/javascript/09-async-javascript.md
           - Fetch & APIs: frontend/javascript/10-fetch-apis.md
           - Modules, Classes, Errors & Capstone: frontend/javascript/11-modules-classes-errors-capstone.md
+      - React:
+          - Why React & Your First App: frontend/react/01-why-react-first-app.md
+          - JSX & Components: frontend/react/02-jsx-components.md
+          - Props: frontend/react/03-props.md
+          - Lists & Conditional Rendering: frontend/react/04-lists-conditional-rendering.md
+          - State & Events: frontend/react/05-state-events.md
   - Database:
       - database/index.md
       - MySQL:
