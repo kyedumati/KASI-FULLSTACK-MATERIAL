@@ -136,8 +136,6 @@ This is how the two halves of abstraction fit together. `checkout()` only needs 
 !!! realworld "In Real Projects"
     Payment gateways, notification channels, file storage (local disk, Amazon S3) and report exporters (PDF, Excel, CSV) are almost always written as one abstract base class with several implementations. The rest of the application depends only on the base class, so a new gateway or storage provider can be added without touching existing code.
 
-!!! info "End of Part A"
-    You can now define a contract and have Python enforce it. This is a good place to pause in class.
 
 ## Composition: "has-a" Instead of "is-a"
 
