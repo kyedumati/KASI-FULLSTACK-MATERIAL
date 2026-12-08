@@ -2,7 +2,7 @@
 lesson: true
 category: MySQL
 short: Setup
-description: Install MySQL 8 and MySQL Workbench on Windows or macOS, connect from the terminal and Workbench, load the ksr_shop practice database and learn the essential commands.
+description: Install MySQL 8.4 and MySQL Workbench on Windows or macOS, connect from the terminal and Workbench, load the ksr_shop practice database and learn the essential commands.
 ---
 
 # MySQL Setup & First Database
@@ -10,7 +10,7 @@ description: Install MySQL 8 and MySQL Workbench on Windows or macOS, connect fr
 !!! abstract "Learning Objectives"
     By the end of this lesson, you can:
 
-    - Install MySQL Server 8 and MySQL Workbench on Windows or macOS
+    - Install MySQL Server 8.4 and MySQL Workbench on Windows or macOS
     - Connect to MySQL from the terminal and from Workbench
     - Load the `ksr_shop` practice database used in every lesson
     - Use essential commands: `SHOW DATABASES`, `USE`, `SHOW TABLES`, `DESCRIBE`
@@ -31,39 +31,59 @@ description: Install MySQL 8 and MySQL Workbench on Windows or macOS, connect fr
 
 ## Installing MySQL
 
+This module uses **MySQL 8.4 LTS** (the long-term support version). Install 8.4, not a newer or older one, so your output matches the lessons. Pick the tab for your computer.
+
 === "Windows"
 
-    1. Go to **dev.mysql.com/downloads/installer** and download **MySQL Installer for Windows** (the larger "full" file is easiest).
-    2. Run it and choose **Custom** (or **Developer Default**). Select:
-        - **MySQL Server 8.x**
-        - **MySQL Workbench**
-    3. Keep the defaults: **Standalone server**, port **3306**, *Use Strong Password Encryption*.
-    4. Set a **root password** and write it down. You'll need it every time.
-    5. Keep **Start the MySQL Server at System Startup** ticked, then finish the installer.
-    6. Add MySQL to your PATH so `mysql` works in Command Prompt: add `C:\Program Files\MySQL\MySQL Server 8.4\bin` to the **Path** environment variable (adjust the version number to yours).
+    **Install the server**
+
+    1. Go to **dev.mysql.com/downloads/mysql**. In **Select Version** choose **8.4 LTS**, and in **Select Operating System** choose **Microsoft Windows**.
+    2. Download the **Windows (x86, 64-bit), MSI Installer** and run it. Choose **Typical** and finish the wizard.
+    3. On the last screen, keep **Run MySQL Configurator** ticked. The server does not start until it is configured.
+    4. In **MySQL Configurator**, click **Next** through the screens and keep every default, with one exception: on **Accounts and Roles**, set a **root password** and write it down. You'll need it every time.
+    5. The defaults you kept are: port **3306**, run as a **Windows Service** named **MySQL84**, and start the server when Windows starts. Click **Execute**, then **Finish**.
+
+    If the installer asks for the **Microsoft Visual C++ Redistributable**, install that first and run the MSI again.
+
+    **Install Workbench**
+
+    6. Workbench is a separate download. Go to **dev.mysql.com/downloads/workbench**, download the MSI and install it.
+
+    **Add MySQL to your PATH** (so the `mysql` command works in any terminal)
+
+    7. Press the ++windows++ key, type **environment variables** and open **Edit the system environment variables**.
+    8. Click **Environment Variables…**. Under **User variables**, select **Path** and click **Edit**.
+    9. Click **New** and paste `C:\Program Files\MySQL\MySQL Server 8.4\bin`. Click **OK** on all three windows.
+    10. Close every open terminal and open a new one. An old terminal does not see the new PATH.
 
 === "macOS (installer)"
 
-    1. Go to **dev.mysql.com/downloads/mysql** and download the **DMG** for your Mac (ARM for Apple Silicon M1/M2/M3/M4, x86 for Intel).
-    2. Open it and follow the steps. Choose **Use Strong Password Encryption** and set a **root password**.
-    3. MySQL appears in **System Settings → MySQL**, where you can start and stop it.
-    4. Add the CLI to your PATH by running this once in Terminal:
+    1. Go to **dev.mysql.com/downloads/mysql**. In **Select Version** choose **8.4 LTS**, then download the **DMG Archive** for your Mac (ARM for Apple Silicon M1/M2/M3/M4, x86 for Intel).
+    2. Open the DMG, double-click the `.pkg` file and follow the steps.
+    3. When asked, set a **root password**, write it down, and keep **Start MySQL Server once the installation is complete** ticked.
+    4. MySQL appears in **System Settings → MySQL**, where you can start and stop it.
+    5. Add the CLI to your PATH by running this once in Terminal:
 
     ```bash
     echo 'export PATH="/usr/local/mysql/bin:$PATH"' >> ~/.zshrc && source ~/.zshrc
     ```
 
-    5. Download **MySQL Workbench** separately from **dev.mysql.com/downloads/workbench**.
+    6. Download **MySQL Workbench** separately from **dev.mysql.com/downloads/workbench**.
 
 === "macOS (Homebrew)"
 
     ```bash
-    brew install mysql
-    brew services start mysql
+    brew install mysql@8.4
+    brew services start mysql@8.4
+    echo 'export PATH="$(brew --prefix mysql@8.4)/bin:$PATH"' >> ~/.zshrc && source ~/.zshrc
     mysql_secure_installation
     ```
 
-    `mysql_secure_installation` lets you set the root password. Install Workbench with `brew install --cask mysqlworkbench`.
+    Use `mysql@8.4`, not plain `mysql`. Plain `mysql` installs a newer version than the one these lessons were written on.
+
+    Homebrew installs MySQL with **no root password**. `mysql_secure_installation` sets one: say **no** to the password validation component, type your new root password, and answer **yes** to the remaining questions.
+
+    Install Workbench with `brew install --cask mysqlworkbench`.
 
 === "Docker (any OS)"
 
@@ -75,24 +95,30 @@ description: Install MySQL 8 and MySQL Workbench on Windows or macOS, connect fr
 
     Connect with `docker exec -it ksr-mysql mysql -uroot -p`, or point Workbench at `127.0.0.1:3306`.
 
+    Your data lives inside the container. `docker stop` and `docker start` keep it, but `docker rm ksr-mysql` deletes it. That is fine for practice, because you can reload `ksr_shop` at any time.
+
+### Check that it worked
+
+Open a **new** terminal (Command Prompt or PowerShell on Windows, Terminal on macOS) and run:
+
+```bash
+mysql --version
+```
+
+You should see a line that starts with `mysql  Ver 8.4`. If you see `not recognized` or `command not found`, the PATH step was missed: see [Troubleshooting](#troubleshooting). Docker users skip this check, because the `mysql` command lives inside the container.
+
 !!! warning "Remember your root password"
-    The `root` user is the all-powerful admin account. If you forget its password, resetting it is painful. Store it in a password manager. In real projects your application never connects as `root`; you create a separate user with limited permissions (covered later in this lesson).
+    The `root` user is the all-powerful admin account. If you forget its password, resetting it is painful. Store it in a password manager. In real projects your application never connects as `root`; you create a separate user with limited permissions (shown in the optional section at the end of this lesson).
 
 ## Connecting to MySQL
 
 ### From the terminal (CLI)
 
-=== "Windows"
+```bash
+mysql -u root -p
+```
 
-    ```bash
-    mysql -u root -p
-    ```
-
-=== "macOS / Linux"
-
-    ```bash
-    mysql -u root -p
-    ```
+The command is the same on Windows, macOS and Linux. Docker users run `docker exec -it ksr-mysql mysql -uroot -p` instead.
 
 `-u root` means "log in as root" and `-p` means "ask for my password". You'll see the MySQL prompt:
 
@@ -106,7 +132,7 @@ mysql>
 Type `exit` (or `\q`) to leave.
 
 !!! tip "Every SQL statement ends with a semicolon"
-    In the CLI, pressing ++enter++ without a `;` just starts a new line (`->`) and waits. Type `;` and press ++enter++ to run the statement.
+    In the CLI, pressing ++enter++ without a `;` just starts a new line (`->`) and waits. Type `;` and press ++enter++ to run the statement. If you are stuck at `->` and want to give up on what you typed, type `\c` and press ++enter++ to cancel it.
 
 ### From MySQL Workbench
 
@@ -129,24 +155,45 @@ Every lesson in this module uses the same practice database, **ksr_shop**: a sma
     2. Click the ⚡ (**Execute all**) button.
     3. Right-click the **Schemas** panel → **Refresh All**. `ksr_shop` appears.
 
-=== "CLI"
+=== "CLI (any terminal)"
 
-    Run this from the folder where you saved the file (not inside the `mysql>` prompt):
+    This works the same in Command Prompt, PowerShell and the macOS Terminal.
+
+    1. Open a terminal **in the folder where you saved the file**. For the Downloads folder:
+
+        ```bash
+        cd Downloads
+        ```
+
+    2. Log in:
+
+        ```bash
+        mysql -u root -p
+        ```
+
+    3. At the `mysql>` prompt, run the script:
+
+        ```{ .sql .no-run }
+        SOURCE ksr_shop.sql;
+        ```
+
+    You'll see many lines of `Query OK`. That is every statement in the script running.
+
+    !!! warning "The one-line shortcut fails in PowerShell"
+        You will see `mysql -u root -p < ksr_shop.sql` in many tutorials. It works in Command Prompt and on macOS, but **PowerShell does not support `<`** and shows an error. `SOURCE` works everywhere, so use that.
+
+=== "Docker"
+
+    Copy the file into the container, then run it there:
 
     ```bash
-    mysql -u root -p < ksr_shop.sql
+    docker cp ksr_shop.sql ksr-mysql:/tmp/ksr_shop.sql
+    docker exec -it ksr-mysql mysql -uroot -p -e "SOURCE /tmp/ksr_shop.sql"
     ```
 
 The script is **safe to re-run**: it deletes and recreates `ksr_shop`, so if you mess up your data while practising, just run it again to reset everything.
 
-```mermaid
-erDiagram
-  CATEGORIES ||--o{ PRODUCTS : groups
-  CUSTOMERS ||--o{ ORDERS : places
-  ORDERS ||--|{ ORDER_ITEMS : contains
-  PRODUCTS ||--o{ ORDER_ITEMS : "ordered as"
-  EMPLOYEES ||--o{ EMPLOYEES : manages
-```
+It creates six tables:
 
 | Table | Rows | Holds |
 |-------|------|-------|
@@ -156,6 +203,8 @@ erDiagram
 | `orders` | 12 | Who ordered, when, and status |
 | `order_items` | 17 | Which products are in each order, quantity and price |
 | `employees` | 10 | Staff, departments, salaries and managers |
+
+The tables are linked to each other: an order belongs to a customer, a product belongs to a category. You'll draw and read those links in [Database Design](08-database-design.md).
 
 ## Essential Commands
 
@@ -245,12 +294,31 @@ DESCRIBE customers;
 |----------------------|---------|
 | `Field` | Column name |
 | `Type` | Data type (`int`, `varchar(100)`, `date`) |
-| `Null` | `YES` if the column can be empty (NULL) |
+| `Null` | `YES` if the column can be NULL (no value) |
 | `Key` | `PRI` = primary key, `UNI` = unique, `MUL` = part of an index or foreign key |
 | `Default` | Value used when you don't provide one |
 | `Extra` | e.g. `auto_increment` |
 
-And your first real query, the first five products:
+Now your first real query. In lesson 01 you read this one; this time, type it and run it yourself:
+
+```sql
+SELECT name, city
+FROM customers
+WHERE city = 'Hyderabad';
+```
+
+```{ .text .output }
++------------+-----------+
+| name       | city      |
++------------+-----------+
+| Asha Reddy | Hyderabad |
+| Kiran Rao  | Hyderabad |
++------------+-----------+
+```
+
+If your output matches, your setup is complete. Change `'Hyderabad'` to `'Pune'` and run it again to see different rows.
+
+`SELECT *` means "all columns". Here are the first five products:
 
 ```sql
 SELECT * FROM products LIMIT 5;
@@ -293,7 +361,9 @@ SELECT * FROM products LIMIT 5;
 
     Run `USE ksr_shop;` first, or write the database name before the table: `SELECT * FROM ksr_shop.products;`. In Workbench you can also double-click the schema name to make it the default (it turns bold).
 
-## Creating an Application User
+## Optional: Creating an Application User
+
+You don't need this section for the next lessons, so you can skip it today and come back later. It shows a habit every real project follows.
 
 Applications should never log in as `root`. Create a separate user that can only work with `ksr_shop`:
 
@@ -311,12 +381,15 @@ Now `mysql -u ksr_app -p ksr_shop` logs in with only those permissions. This use
 
 | Problem | Likely cause | Fix |
 |---------|--------------|-----|
-| `'mysql' is not recognized` (Windows) / `command not found: mysql` (macOS) | MySQL's `bin` folder isn't on your PATH | Add it to PATH (see the install steps), then open a new terminal |
+| `'mysql' is not recognized` (Windows) / `command not found: mysql` (macOS) | MySQL's `bin` folder isn't on your PATH | Add it to PATH (see the install steps), then close the terminal and open a new one |
 | `ERROR 1045 (28000): Access denied for user 'root'@'localhost'` | Wrong password | Retype carefully; check Caps Lock; reset the root password if needed |
-| `ERROR 2002 (HY000): Can't connect to local MySQL server` | The server isn't running | Windows: Services → start **MySQL84**. macOS: System Settings → MySQL → Start, or `brew services start mysql` |
+| `ERROR 2002 (HY000): Can't connect to local MySQL server` | The server isn't running | Windows: Services → start **MySQL84**. macOS: System Settings → MySQL → Start, or `brew services start mysql@8.4`. Docker: `docker start ksr-mysql` |
 | `ERROR 2003 ... (10061)` / connection refused | Wrong port, or a firewall | Check the port (default 3306) |
 | Port 3306 already in use | Another MySQL or MariaDB is running | Stop the other service, or install on port 3307 |
 | `ERROR 1046 (3D000): No database selected` | No `USE` statement | `USE ksr_shop;` |
+| `The '<' operator is reserved for future use` | You ran the one-line load command in PowerShell | Log in with `mysql -u root -p`, then run `SOURCE ksr_shop.sql;` |
+| `Failed to open file 'ksr_shop.sql'` | The terminal is not in the folder that holds the file | `cd` to that folder before logging in, or give the full path using forward slashes: `SOURCE C:/Users/you/Downloads/ksr_shop.sql;` |
+| The prompt shows `->` and nothing happens | The statement has no `;` yet | Type `;` and press Enter, or `\c` to cancel |
 | Workbench can't find tables after loading the script | Schema list not refreshed | Right-click Schemas → **Refresh All** |
 
 ## Practice Exercises
@@ -331,6 +404,9 @@ Now `mysql -u ksr_app -p ksr_shop` logs in with only those permissions. This use
 ??? success "Solutions (click to expand)"
 
     ```{ .sql .no-run }
+    -- 1 (check)
+    -- mysql --version   shows a line starting with: mysql  Ver 8.4
+
     -- 2
     USE ksr_shop;
     SHOW TABLES;            -- categories, customers, employees, order_items, orders, products
@@ -377,7 +453,7 @@ Now `mysql -u ksr_app -p ksr_shop` logs in with only those permissions. This use
 | Task | Command |
 |------|---------|
 | Connect (CLI) | `mysql -u root -p` |
-| Load the practice DB | `mysql -u root -p < ksr_shop.sql` or Workbench ⚡ |
+| Load the practice DB | `SOURCE ksr_shop.sql;` at the `mysql>` prompt, or Workbench ⚡ |
 | List / switch databases | `SHOW DATABASES;` / `USE ksr_shop;` |
 | Current database | `SELECT DATABASE();` |
 | List tables / structure | `SHOW TABLES;` / `DESCRIBE customers;` |

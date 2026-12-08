@@ -147,7 +147,7 @@ ROLLBACK;
 
 ### Autocommit
 
-By default MySQL runs in **autocommit** mode: every statement outside `START TRANSACTION` is its own transaction and is committed immediately. That's why a stray `DELETE` can't be undone. Remember too that **DDL** (`CREATE`, `ALTER`, `DROP`, `TRUNCATE`) commits immediately, even inside a transaction.
+By default MySQL runs in **autocommit** mode: every statement outside `START TRANSACTION` is its own transaction and is committed immediately. That's why a stray `DELETE` can't be undone. Remember too that **DDL** (`CREATE`, `ALTER`, `DROP`, `TRUNCATE`) commits immediately, even inside a transaction. This explains the "Can be rolled back?" row in [DELETE vs TRUNCATE vs DROP](04-crud-operations.md#delete-vs-truncate-vs-drop): a `DELETE` inside a transaction disappears on `ROLLBACK`, but a `TRUNCATE` stays done.
 
 ### SAVEPOINT: a partial undo
 

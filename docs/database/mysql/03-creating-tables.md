@@ -3,7 +3,7 @@ lesson: true
 category: MySQL
 short: Tables
 sql_db: ksr_practice
-description: SQL command categories, CREATE TABLE, MySQL data types, constraints (PRIMARY KEY, NOT NULL, UNIQUE, DEFAULT, CHECK), ALTER TABLE, and DROP vs TRUNCATE.
+description: SQL command categories, CREATE TABLE, MySQL data types, constraints (PRIMARY KEY, NOT NULL, UNIQUE, DEFAULT, CHECK), ALTER TABLE, TRUNCATE and DROP.
 ---
 
 # Creating Tables & Data Types
@@ -27,9 +27,11 @@ description: SQL command categories, CREATE TABLE, MySQL data types, constraints
     USE ksr_practice;
     ```
 
+    Run `CREATE DATABASE` only once. Every time you come back to this lesson (after closing the terminal or Workbench), run `USE ksr_practice;` again first. If you forget, you'll see `No database selected` or `Table doesn't exist`.
+
 ## SQL Command Categories
 
-**SQL** (Structured Query Language) is the language for talking to relational databases. It's **declarative**: you describe **what** you want (*"customers from Pune"*), and the database figures out **how** to get it. There are no loops like in Python.
+**SQL** (Structured Query Language) is the language for talking to relational databases. It's **declarative**: you describe **what** you want (*"customers from Pune"*), and the database figures out **how** to get it. You don't write loops as you would in Python or Java.
 
 SQL commands fall into five groups:
 
@@ -91,7 +93,7 @@ DESCRIBE students;
 
 - `snake_case` for table and column names: `order_items`, `joined_on`
 - Plural table names (`students`, `orders`); singular is also common, so pick one and be consistent
-- `id` for the primary key; `<table>_id` for foreign keys (`student_id`)
+- `id` for the primary key; the singular table name plus `_id` for foreign keys (`student_id` points to `students`)
 - Avoid spaces, hyphens and reserved words (`order`, `group`, `select`)
 
 !!! mistake "Common Mistake: creating a table that already exists"
@@ -113,7 +115,7 @@ Every column has a **data type** that decides what values it can store and how m
 
 | Type | Range / precision | Use for |
 |------|-------------------|---------|
-| `TINYINT` | −128 to 127 | Small codes, age |
+| `TINYINT` | −128 to 127 | Small numbers: a rating out of 5, number of attempts |
 | `SMALLINT` | −32,768 to 32,767 | Small counts |
 | `INT` | about ±2.1 billion | IDs, quantities, stock |
 | `BIGINT` | about ±9.2 × 10¹⁸ | Very large IDs (social media posts, analytics events) |
@@ -133,7 +135,13 @@ Every column has a **data type** that decides what values it can store and how m
 | `ENUM('a', 'b')` | One value from a fixed list | Status: `'pending'`, `'shipped'`, `'delivered'` |
 
 !!! tip "Store phone numbers and PIN codes as text"
-    They're identifiers, not quantities. You never add two phone numbers. `INT` would also drop leading zeros (`040…` becomes `40…`) and can't hold `+91`. Use `VARCHAR(15)`.
+    They're identifiers, not quantities. You never add two phone numbers. There are three more reasons:
+
+    - **A mobile number doesn't fit in `INT`.** `INT` stops at 2,147,483,647, and `9876500001` is bigger than that.
+    - **Leading zeros are lost.** `040…` becomes `40…`.
+    - **`+91` can't be stored** in a number column.
+
+    Use `VARCHAR(15)`.
 
 ### Dates and times
 
@@ -145,6 +153,16 @@ Every column has a **data type** that decides what values it can store and how m
 | `TIMESTAMP` | Same format, stored in UTC | `created_at` / `updated_at` audit columns |
 | `YEAR` | `YYYY` | Graduation year |
 
+`DATETIME` and `TIMESTAMP` look the same but behave differently. `DATETIME` stores exactly what you give it and covers the years 1000 to 9999. `TIMESTAMP` is stored in UTC and converted to the connection's time zone when read, and it only covers 1970 to 2038.
+
+Almost every real table has a column that records **when the row was created**. You don't type that value: the database fills it in.
+
+```{ .sql .no-run }
+created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+```
+
+`DEFAULT CURRENT_TIMESTAMP` means "if no value is given, use the date and time right now". You'll use it in exercise 7.
+
 ### Others
 
 | Type | Use for |
@@ -152,6 +170,21 @@ Every column has a **data type** that decides what values it can store and how m
 | `BOOLEAN` / `BOOL` | True/false (stored as `TINYINT(1)`: 1 or 0) |
 | `JSON` | Flexible extra attributes (validated JSON) |
 | `BLOB` | Binary data. For images, store files in cloud storage and save only the URL in a `VARCHAR` |
+
+!!! question "Quick check: pick the type"
+    Before you read on, choose a data type for each of these columns in an online shop:
+
+    1. The **price** of a product
+    2. A customer's **mobile number**
+    3. The **status** of an order: pending, shipped, delivered or cancelled
+
+??? success "Answers (click to expand)"
+
+    1. `DECIMAL(10, 2)`: money must be exact.
+    2. `VARCHAR(15)`: it's an identifier, and it doesn't fit in `INT`.
+    3. `ENUM('pending', 'shipped', 'delivered', 'cancelled')`: one value from a fixed list.
+
+    These are the types `ksr_shop` uses for `products.price`, `customers.phone` and `orders.status`.
 
 ## Constraints
 
@@ -167,7 +200,9 @@ Every column has a **data type** that decides what values it can store and how m
 | `CHECK (condition)` | The value must satisfy the condition |
 | `FOREIGN KEY` | The value must exist in another table (covered in [Database Design](08-database-design.md)) |
 
-Let's watch the constraints protect the `students` table. A valid row:
+Let's watch the constraints protect the `students` table. To test a rule you need to add a row, so here are two commands one lesson early: **`INSERT`** adds a row to a table, and **`SELECT * FROM students`** shows every row in it. You'll learn both properly in the [next lesson](04-crud-operations.md); for now, type them as shown.
+
+A valid row:
 
 ```sql
 INSERT INTO students (name, email, phone, fee_paid, joined_on)
@@ -232,6 +267,9 @@ ERROR 1292 (22007): Incorrect date value: '12-01-2026' for column 'joined_on' at
 
 MySQL dates are always written `'YYYY-MM-DD'`. Every rejected insert left the table unchanged. Only valid data gets in.
 
+!!! tip "Why did my id skip a number?"
+    A rejected insert can still use up an `AUTO_INCREMENT` number. So after the failures above, the next student you add may not get `id` 2. That is normal. An id only has to be **unique**; it doesn't have to be continuous. Never write code that assumes there are no gaps.
+
 !!! realworld "In Real Projects"
     When a user signs up with an email that already exists, the backend's insert fails with **ERROR 1062 Duplicate entry**. FastAPI, Django and Spring Boot catch this error and return a friendly *"This email is already registered"* message. The database's `UNIQUE` constraint is what guarantees no duplicate accounts, even when two sign-up requests arrive at the same millisecond.
 
@@ -239,10 +277,34 @@ MySQL dates are always written `'YYYY-MM-DD'`. Every rejected insert left the ta
 
 Requirements change. `ALTER TABLE` modifies an existing table without losing its data.
 
+**Add a column.** The academy now wants each student's city:
+
 ```sql
--- add a new column (placed after email)
 ALTER TABLE students ADD COLUMN city VARCHAR(50) AFTER email;
 
+DESCRIBE students;
+```
+
+```{ .text .output }
++-----------+---------------+------+-----+-------------------+----------------+
+| Field     | Type          | Null | Key | Default           | Extra          |
++-----------+---------------+------+-----+-------------------+----------------+
+| id        | int           | NO   | PRI | NULL              | auto_increment |
+| name      | varchar(100)  | NO   |     | NULL              |                |
+| email     | varchar(100)  | NO   | UNI | NULL              |                |
+| city      | varchar(50)   | YES  |     | NULL              |                |
+| phone     | varchar(15)   | YES  |     | NULL              |                |
+| course    | varchar(50)   | NO   |     | Full Stack Python |                |
+| fee_paid  | decimal(10,2) | NO   |     | 0.00              |                |
+| joined_on | date          | NO   |     | NULL              |                |
++-----------+---------------+------+-----+-------------------+----------------+
+```
+
+`city` appears right after `email`, and Asha's existing row has `NULL` in it. Without `AFTER email`, the new column goes to the end.
+
+**Change, rename and remove.** Run these one at a time, and run `DESCRIBE students;` after each to see what changed:
+
+```sql
 -- change a column's type or constraints
 ALTER TABLE students MODIFY COLUMN phone VARCHAR(20);
 
@@ -272,6 +334,8 @@ DESCRIBE students;
 +-------------+---------------+------+-----+-------------------+----------------+
 ```
 
+`phone` is now `varchar(20)`, `joined_on` has become `enrolled_on`, and `city` is gone again.
+
 | Task | Syntax |
 |------|--------|
 | Add a column | `ALTER TABLE t ADD COLUMN col TYPE [AFTER other];` |
@@ -284,15 +348,16 @@ DESCRIBE students;
 !!! warning "ALTER on big tables"
     On a table with millions of rows, some `ALTER` operations rebuild the whole table and can lock it for minutes. In production, schema changes are planned, tested on a copy, and released through **migration** tools (Django migrations, Alembic for FastAPI, Flyway or Liquibase for Spring Boot).
 
-## DROP vs TRUNCATE vs DELETE
+## Removing Data and Tables: TRUNCATE and DROP
 
-Three ways to remove things, with very different effects:
+Two DDL commands remove things, and they are very different:
 
-| Command | Type | Removes | Structure kept? | `WHERE` allowed? | Rollback? | AUTO_INCREMENT |
-|---------|------|---------|-----------------|------------------|-----------|----------------|
-| `DELETE FROM t WHERE ...` | DML | Matching rows | ✅ | ✅ | ✅ (in a transaction) | Continues |
-| `TRUNCATE TABLE t` | DDL | **All** rows | ✅ | ❌ | ❌ | Resets to 1 |
-| `DROP TABLE t` | DDL | The whole table | ❌ | ❌ | ❌ | Gone |
+| Command | Removes | Table still exists? | AUTO_INCREMENT |
+|---------|---------|---------------------|----------------|
+| `TRUNCATE TABLE t` | **All** rows | ✅ Yes, but empty | Restarts at 1 |
+| `DROP TABLE t` | The whole table: rows and structure | ❌ No | Gone |
+
+First `TRUNCATE`: add a second student, empty the table, then add a new one.
 
 ```sql
 INSERT INTO students (name, email, enrolled_on)
@@ -314,6 +379,8 @@ SELECT id, name FROM students;     -- id restarted at 1
 +----+-----------+
 ```
 
+Now `DROP`: the table itself is removed.
+
 ```sql
 DROP TABLE students;
 SELECT * FROM students;
@@ -325,6 +392,8 @@ ERROR 1146 (42S02): Table 'ksr_practice.students' doesn't exist
 
 !!! danger "There is no undo"
     `DROP TABLE` and `TRUNCATE` are permanent. In production, databases are backed up regularly, and dangerous commands are run only after double-checking which server you're connected to. Many real outages started with `DROP TABLE` on the wrong database.
+
+To remove only **some** rows, you use `DELETE`, which you'll learn in the next lesson. That lesson also compares all three commands side by side: [DELETE vs TRUNCATE vs DROP](04-crud-operations.md#delete-vs-truncate-vs-drop).
 
 ## Common Mistakes
 
@@ -382,7 +451,7 @@ Work in `ksr_practice`.
 
     -- 4
     ALTER TABLE courses
-        MODIFY COLUMN duration_weeks INT NOT NULL DEFAULT 12 CHECK (duration_weeks BETWEEN 1 AND 52);
+        MODIFY COLUMN duration_weeks INT DEFAULT 12 CHECK (duration_weeks BETWEEN 1 AND 52);
 
     -- 5
     ALTER TABLE courses
@@ -425,19 +494,22 @@ Work in `ksr_practice`.
     DDL defines structure (`CREATE`, `ALTER`, `DROP`, `TRUNCATE`); DML changes data (`INSERT`, `UPDATE`, `DELETE`); DQL reads data (`SELECT`); TCL manages transactions (`COMMIT`, `ROLLBACK`, `SAVEPOINT`); DCL manages permissions (`GRANT`, `REVOKE`).
 
 !!! interview "2. What is the difference between CHAR and VARCHAR?"
-    `CHAR(n)` is fixed-length: values are padded to exactly n characters, which suits fixed-size codes. `VARCHAR(n)` is variable-length and stores only the characters used plus a length byte, which suits most text such as names and emails.
+    `CHAR(n)` is fixed-length: values are padded to exactly n characters, which suits fixed-size codes. `VARCHAR(n)` is variable-length and stores only the characters used plus one or two bytes for the length, which suits most text such as names and emails.
 
 !!! interview "3. Why use DECIMAL instead of FLOAT for money?"
     `DECIMAL` stores exact values, while `FLOAT`/`DOUBLE` store binary approximations that cause rounding errors (0.1 + 0.2 ≠ 0.3). For financial data, exactness is mandatory.
 
-!!! interview "4. What is the difference between DELETE, TRUNCATE and DROP?"
-    `DELETE` (DML) removes selected rows with `WHERE`, can be rolled back inside a transaction, and doesn't reset AUTO_INCREMENT. `TRUNCATE` (DDL) removes all rows quickly, can't be rolled back, and resets AUTO_INCREMENT. `DROP` (DDL) removes the entire table, structure and data.
+!!! interview "4. What is the difference between TRUNCATE and DROP?"
+    Both are DDL and neither can be rolled back. `TRUNCATE` removes all rows but keeps the table, and resets AUTO_INCREMENT to 1. `DROP` removes the table itself, structure and data. (The three-way comparison with `DELETE` is in the next lesson.)
 
 !!! interview "5. What is the difference between PRIMARY KEY and UNIQUE?"
     Both enforce uniqueness. A table has only **one** primary key and it can't be NULL; it identifies the row. A table can have **many** UNIQUE constraints, and UNIQUE columns can contain NULLs (in MySQL, multiple NULLs are allowed).
 
+!!! interview "6. What is the difference between DATETIME and TIMESTAMP?"
+    Both store a date and time. `DATETIME` stores the value exactly as given, with no time zone, for the years 1000 to 9999. `TIMESTAMP` is stored in UTC and converted to the connection's time zone, and covers only 1970 to 2038. Use `TIMESTAMP` for `created_at` / `updated_at` audit columns and `DATETIME` for dates a user chooses, such as an appointment.
+
 !!! interview "Scenario: an app stores phone numbers as INT and some customers' numbers show wrong values. What happened and how do you fix it?"
-    INT drops leading zeros and can't store `+` or numbers above its range (~2.1 billion), so 10-digit mobile numbers overflow or are mangled. Phone numbers are identifiers, not quantities: change the column to `VARCHAR(15)` with `ALTER TABLE ... MODIFY COLUMN`, then repair the affected data from a reliable source.
+    `INT` stops at 2,147,483,647, so a 10-digit mobile number such as 9876500001 doesn't fit. By default MySQL rejects it with an *Out of range* error; on a server with strict mode turned off, it silently stores 2147483647 for every such number, which is the classic symptom. `INT` also drops leading zeros and can't store `+`. Phone numbers are identifiers, not quantities: change the column to `VARCHAR(15)` with `ALTER TABLE ... MODIFY COLUMN`, then repair the affected data from a reliable source.
 
 ## Summary
 
@@ -451,6 +523,7 @@ Work in `ksr_practice`.
 | Dates | `DATE`, `DATETIME`, `TIMESTAMP`; always `'YYYY-MM-DD'` |
 | Constraints | `PRIMARY KEY`, `AUTO_INCREMENT`, `NOT NULL`, `UNIQUE`, `DEFAULT`, `CHECK` |
 | Alter | `ADD`, `MODIFY`, `RENAME COLUMN`, `DROP COLUMN` |
-| Remove | `DELETE` rows · `TRUNCATE` all rows · `DROP` the table |
+| Remove | `TRUNCATE` empties the table · `DROP` removes the table |
+| Audit column | `created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP` |
 
 **Next lesson:** [CRUD: Insert, Select, Update, Delete](04-crud-operations.md), working with the data inside tables.
