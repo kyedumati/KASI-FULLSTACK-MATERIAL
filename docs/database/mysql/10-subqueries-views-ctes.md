@@ -664,18 +664,4 @@ Use a fresh `ksr_shop`.
 !!! interview "Scenario: a query using `WHERE customer_id NOT IN (SELECT referrer_id FROM referrals)` suddenly returns no rows after new data was added. Why?"
     A row with a NULL `referrer_id` was inserted. `NOT IN` with a NULL in the list evaluates to UNKNOWN for every row, so nothing is returned. Rewrite it with `NOT EXISTS`, or add `WHERE referrer_id IS NOT NULL` inside the subquery.
 
-## Summary
-
-| Concept | Remember |
-|---------|----------|
-| Scalar subquery | Returns one value; use with `=`, `>`; can be a column |
-| List subquery | Use with `IN` / `NOT IN` |
-| Derived table | Subquery in `FROM`; needs an alias; aggregate-then-aggregate |
-| Correlated | References the outer row; runs per row |
-| `EXISTS` / `NOT EXISTS` | Checks for any matching row; NULL-safe |
-| `NOT IN` trap | A NULL in the list returns nothing |
-| View | Saved query; always current data; simplicity and security |
-| CTE | `WITH name AS (...)`: readable, multi-step |
-| Recursive CTE | Anchor + `UNION ALL` + recursive step; hierarchies and series |
-
 **Next lesson:** [Window Functions](11-window-functions.md), with rankings, running totals and comparing rows.

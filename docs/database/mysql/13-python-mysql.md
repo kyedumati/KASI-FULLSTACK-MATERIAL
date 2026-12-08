@@ -600,19 +600,4 @@ Use a fresh `ksr_shop` and the `db.py` module from this lesson.
 !!! interview "Scenario: a login form is vulnerable because the code does `f\"SELECT * FROM users WHERE email='{email}' AND password='{pw}'\"`. List everything wrong with it."
     SQL injection (use placeholders); storing or comparing plain-text passwords (store salted hashes with bcrypt or argon2 and verify in code); `SELECT *` (select only the needed columns); and probably no rate limiting or account lockout. The fix is a parameterised query by email only, then verifying the password hash in application code.
 
-## Summary
-
-| Task | Code |
-|------|------|
-| Install | `pip install mysql-connector-python` |
-| Connect | `mysql.connector.connect(host=..., user=..., password=..., database=...)` with values from env vars |
-| Query | `cur.execute(sql, params)` → `fetchall()` / `fetchone()` |
-| Dict rows | `conn.cursor(dictionary=True)` |
-| Parameters | `%s` placeholders + a tuple: `(value,)` |
-| Write | `execute` / `executemany` → `conn.commit()` |
-| New id / affected rows | `cur.lastrowid` / `cur.rowcount` |
-| Errors | `except mysql.connector.Error as e:` → `e.errno`, `conn.rollback()` |
-| Cleanup | `with closing(conn), closing(cur):` |
-| Security | Never f-string SQL; least-privilege users; no passwords in code |
-
 **Next lesson:** [Real-Time Projects](14-real-time-projects.md), four complete database projects to practise everything.

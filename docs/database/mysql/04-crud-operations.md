@@ -653,19 +653,4 @@ Use `ksr_shop`. Reset it any time by re-running `ksr_shop.sql`.
 !!! interview "Scenario: a teammate ran `UPDATE orders SET status = 'cancelled'` in production by mistake. What should happen next, and how do you prevent it?"
     Stop further writes if possible and restore the affected data from the latest backup or binary logs (point-in-time recovery). Prevention: never run ad-hoc DML on production without review; use transactions (`START TRANSACTION`, check, then `COMMIT`); keep safe update mode on; give developers read-only production access; and make changes through tested scripts or migrations.
 
-## Summary
-
-| Operation | Syntax |
-|-----------|--------|
-| Insert one | `INSERT INTO t (c1, c2) VALUES (v1, v2);` |
-| Insert many | `INSERT INTO t (c1, c2) VALUES (...), (...), (...);` |
-| New id | `SELECT LAST_INSERT_ID();` |
-| Read | `SELECT c1, c2 FROM t WHERE ...;` · `AS` for aliases · calculated columns |
-| Update | `UPDATE t SET c1 = v1, c2 = c2 + 1 WHERE ...;` |
-| Check the result | Read `Rows matched` and `Changed`; `Rows matched: 0` means the `WHERE` found nothing |
-| Delete | `DELETE FROM t WHERE ...;` |
-| Remove | `DELETE` chosen rows · `TRUNCATE` all rows · `DROP` the table |
-| Upsert | `INSERT ... VALUES (...) AS new ON DUPLICATE KEY UPDATE c = new.c;` |
-| Safety | `SELECT` with the same `WHERE` first; foreign keys block orphan rows; consider soft deletes |
-
 **Next lesson:** [Filtering, Sorting & Pagination](05-filtering-sorting.md), finding exactly the rows you need.

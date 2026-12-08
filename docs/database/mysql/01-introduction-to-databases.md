@@ -301,18 +301,4 @@ Don't worry about understanding it yet. It combines three tables, and by [lesson
 !!! interview "Scenario: a startup stores orders in Google Sheets and now has 50,000 orders a month with frequent data mistakes. What would you recommend?"
     Move to a relational database like MySQL: design tables for customers, products, orders and order items with primary and foreign keys and constraints (NOT NULL, UNIQUE, CHECK) to stop bad data; use transactions for order placement; add indexes for common searches; and put a backend API in front of it instead of letting staff edit raw data. (Constraints are covered in lesson 03, transactions and indexes in lesson 12.)
 
-## Summary
-
-| Concept | Remember |
-|---------|----------|
-| Data | Raw facts; organised data becomes information |
-| Database | Organised collection of data |
-| DBMS | Software that manages databases safely (MySQL) |
-| Why not files | Concurrency, scale, integrity, relationships, security, crash safety |
-| Relational | Tables (rows × columns) linked by primary and foreign keys |
-| Foreign key | A column that points to a primary key in another table (`orders.customer_id`) |
-| NoSQL | Documents, key-value pairs, graphs; flexible schema, horizontal scale (more servers) |
-| SQL vs MySQL | Language vs database system |
-| Full stack | React → backend API → MySQL; the frontend never talks to the DB directly |
-
 **Next lesson:** [MySQL Setup & First Database](02-mysql-setup.md), installing MySQL and loading the `ksr_shop` practice database.

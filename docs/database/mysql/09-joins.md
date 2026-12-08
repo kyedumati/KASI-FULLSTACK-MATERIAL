@@ -670,17 +670,4 @@ Use a fresh `ksr_shop`.
 !!! interview "Scenario: a 'customers with their latest order' report shows only customers who have ordered, though the developer used LEFT JOIN. Why?"
     Most likely a condition on the orders table (like `o.status = 'delivered'` or a date filter) was put in the `WHERE` clause, which removes the NULL rows created by the LEFT JOIN, effectively making it an INNER JOIN. Move that condition into the `ON` clause.
 
-## Summary
-
-| Join | Use when |
-|------|----------|
-| `INNER JOIN` | You only want rows that match on both sides |
-| `LEFT JOIN` | Keep every row from the main (left) table |
-| `LEFT JOIN … WHERE right.id IS NULL` | Find rows with **no** match |
-| `RIGHT JOIN` | Mirror of LEFT (usually rewrite as LEFT) |
-| FULL (emulated) | `LEFT JOIN … UNION … RIGHT JOIN` |
-| `CROSS JOIN` | Every combination (variants, grids) |
-| `SELF JOIN` | Hierarchies within one table (managers, referrals) |
-| Rules | Alias every table, prefix every column, filter the right table in `ON`, watch for inflated counts |
-
 **Next lesson:** [Subqueries, Views & CTEs](10-subqueries-views-ctes.md), queries inside queries and reusable result sets.

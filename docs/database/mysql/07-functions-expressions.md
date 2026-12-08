@@ -680,16 +680,4 @@ Use a fresh `ksr_shop`.
 !!! interview "Scenario: a report divides revenue by number of orders, and some rows show NULL. Why?"
     Some groups have zero orders, so the division is by zero, which MySQL returns as NULL. Decide what the business wants: show 0 with `COALESCE(revenue / NULLIF(orders, 0), 0)`, or filter those groups out.
 
-## Summary
-
-| Area | Key functions |
-|------|---------------|
-| Numbers | `ROUND`, `CEIL`, `FLOOR`, `TRUNCATE`, `ABS`, `MOD`, `DIV` |
-| Strings | `CONCAT`, `CONCAT_WS`, `UPPER`, `LOWER`, `CHAR_LENGTH`, `SUBSTRING`, `LEFT`, `RIGHT`, `TRIM`, `REPLACE`, `LOCATE` |
-| Dates | `CURDATE`, `NOW`, `YEAR`, `MONTHNAME`, `DAYNAME`, `DATE_FORMAT`, `DATEDIFF`, `TIMESTAMPDIFF`, `DATE_ADD` |
-| Conversion | `CAST(x AS DATE / SIGNED / CHAR / DECIMAL)` |
-| NULL | `IFNULL`, `COALESCE`, `NULLIF` |
-| Logic | `CASE WHEN ... THEN ... ELSE ... END`, `IF(cond, a, b)`, `SUM(CASE ...)` pivots |
-| Combine | `UNION` (unique rows), `UNION ALL` (all rows) |
-
 **Next lesson:** [Database Design](08-database-design.md), with keys, relationships and normalisation.
