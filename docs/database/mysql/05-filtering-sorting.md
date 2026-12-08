@@ -704,19 +704,4 @@ Use a fresh `ksr_shop`.
 !!! interview "Scenario: a report of 'customers not from Pune' is missing some customers. What's a likely cause?"
     Customers whose city is NULL. `city <> 'Pune'` evaluates to UNKNOWN for NULL cities, so they're excluded. Use `WHERE city <> 'Pune' OR city IS NULL`, or `WHERE NOT (city <=> 'Pune')` with MySQL's NULL-safe equality operator.
 
-## Summary
-
-| Tool | Example |
-|------|---------|
-| Compare | `=`, `<>`, `>`, `<`, `>=`, `<=` |
-| Combine | `AND`, `OR`, `NOT`; **bracket** mixed conditions |
-| List | `city IN ('Pune', 'Delhi')`, `NOT IN` |
-| Range | `price BETWEEN 1000 AND 4000` (inclusive, smaller first) |
-| Pattern | `LIKE 'R%'` starts with, `'%sh%'` contains, `_` one character |
-| NULL | `IS NULL`, `IS NOT NULL`; never `= NULL` |
-| Sort | `ORDER BY dept ASC, salary DESC` |
-| Unique | `SELECT DISTINCT city` |
-| Paginate | `LIMIT size OFFSET (page - 1) * size` |
-| Logical order | FROM → WHERE → SELECT → DISTINCT → ORDER BY → LIMIT |
-
 **Next lesson:** [Aggregations & GROUP BY](06-aggregations-group-by.md), turning rows into totals, averages and reports.

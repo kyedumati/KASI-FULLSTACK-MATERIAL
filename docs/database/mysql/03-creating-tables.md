@@ -511,19 +511,4 @@ Work in `ksr_practice`.
 !!! interview "Scenario: an app stores phone numbers as INT and some customers' numbers show wrong values. What happened and how do you fix it?"
     `INT` stops at 2,147,483,647, so a 10-digit mobile number such as 9876500001 doesn't fit. By default MySQL rejects it with an *Out of range* error; on a server with strict mode turned off, it silently stores 2147483647 for every such number, which is the classic symptom. `INT` also drops leading zeros and can't store `+`. Phone numbers are identifiers, not quantities: change the column to `VARCHAR(15)` with `ALTER TABLE ... MODIFY COLUMN`, then repair the affected data from a reliable source.
 
-## Summary
-
-| Concept | Remember |
-|---------|----------|
-| Categories | DDL structure · DML data · DQL read · TCL transactions · DCL permissions |
-| Create | `CREATE TABLE [IF NOT EXISTS] t (col TYPE constraints, ...)` |
-| Inspect | `DESCRIBE t;`, `SHOW CREATE TABLE t;` |
-| Numbers | `INT` for counts and IDs, `DECIMAL(p, s)` for money, never `FLOAT` for money |
-| Text | `VARCHAR(n)` most text, `CHAR(n)` fixed codes, `TEXT` long text, `ENUM` fixed choices |
-| Dates | `DATE`, `DATETIME`, `TIMESTAMP`; always `'YYYY-MM-DD'` |
-| Constraints | `PRIMARY KEY`, `AUTO_INCREMENT`, `NOT NULL`, `UNIQUE`, `DEFAULT`, `CHECK` |
-| Alter | `ADD`, `MODIFY`, `RENAME COLUMN`, `DROP COLUMN` |
-| Remove | `TRUNCATE` empties the table · `DROP` removes the table |
-| Audit column | `created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP` |
-
 **Next lesson:** [CRUD: Insert, Select, Update, Delete](04-crud-operations.md), working with the data inside tables.

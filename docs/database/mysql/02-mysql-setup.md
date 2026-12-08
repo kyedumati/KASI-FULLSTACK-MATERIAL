@@ -448,17 +448,4 @@ Now `mysql -u ksr_app -p ksr_shop` logs in with only those permissions. This use
 !!! interview "Scenario: a teammate gets `ERROR 2002: Can't connect to local MySQL server` after restarting their laptop. What do you check?"
     That the MySQL service is running (Services on Windows, System Settings or `brew services list` on macOS); that they're connecting to the right host and port; and whether another service took port 3306. Start the service and retry.
 
-## Summary
-
-| Task | Command |
-|------|---------|
-| Connect (CLI) | `mysql -u root -p` |
-| Load the practice DB | `SOURCE ksr_shop.sql;` at the `mysql>` prompt, or Workbench ⚡ |
-| List / switch databases | `SHOW DATABASES;` / `USE ksr_shop;` |
-| Current database | `SELECT DATABASE();` |
-| List tables / structure | `SHOW TABLES;` / `DESCRIBE customers;` |
-| Run in Workbench | ++ctrl+enter++ (one statement), ++ctrl+shift+enter++ (all) |
-| App user | `CREATE USER ...; GRANT ... ON ksr_shop.* TO ...;` |
-| Reset practice data | Re-run `ksr_shop.sql` |
-
 **Next lesson:** [Creating Tables & Data Types](03-creating-tables.md), designing your own tables with the right types and constraints.

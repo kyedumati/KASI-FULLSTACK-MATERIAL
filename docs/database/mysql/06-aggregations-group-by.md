@@ -498,16 +498,4 @@ Use a fresh `ksr_shop`.
 !!! interview "Scenario: a manager says the 'average order value' on the dashboard looks too high. What might be wrong?"
     Possible causes: cancelled or test orders weren't excluded (add `WHERE status <> 'cancelled'`); the average was taken over order **lines** instead of orders (sum per order first, then average); NULL amounts were skipped when they should count as zero; or a join duplicated rows. Check each step with smaller queries.
 
-## Summary
-
-| Concept | Remember |
-|---------|----------|
-| Aggregates | `COUNT`, `SUM`, `AVG`, `MIN`, `MAX` turn many rows into one value |
-| NULL | Ignored by all aggregates except `COUNT(*)` |
-| `GROUP BY` | One result row per group; selected columns must be grouped or aggregated |
-| `HAVING` | Filters groups; can use aggregates |
-| `WHERE` vs `HAVING` | Rows before grouping vs groups after |
-| Order | FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT |
-| `WITH ROLLUP` | Adds subtotal / grand total rows |
-
 **Next lesson:** [Functions & Expressions](07-functions-expressions.md), with string, date and numeric functions, `CASE` and `COALESCE`.

@@ -584,18 +584,4 @@ Use a fresh `ksr_shop`.
 !!! interview "Scenario: you need each customer's most recent order, and the query with `GROUP BY customer_id` plus `MAX(order_date)` doesn't let you show the order's status. How do you solve it?"
     Use `ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_date DESC, id DESC)` in a CTE and keep `rn = 1`. That returns the full latest row, including status and amount, which `GROUP BY` can't do without joining back.
 
-## Summary
-
-| Concept | Syntax |
-|---------|--------|
-| Window | `fn() OVER (PARTITION BY ... ORDER BY ...)` |
-| Whole result | `SUM(x) OVER ()` for percentages of a total |
-| Rankings | `ROW_NUMBER()`, `RANK()`, `DENSE_RANK()` |
-| Top N per group | Rank in a CTE → `WHERE rn <= N` |
-| Running total | `SUM(x) OVER (ORDER BY date)` |
-| Moving average | `AVG(x) OVER (ORDER BY d ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)` |
-| Compare rows | `LAG(x)`, `LEAD(x)` |
-| Buckets | `NTILE(n)` |
-| Reuse a window | `WINDOW w AS (...)` |
-
 **Next lesson:** [Transactions, Indexes & Users](12-transactions-indexes-users.md), with ACID, performance and security.

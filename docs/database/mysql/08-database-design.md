@@ -452,18 +452,4 @@ Normalised designs are correct and easy to update, but some read-heavy queries n
 !!! interview "Scenario: a product's price changed and now old invoices show the new price. What design mistake caused this?"
     The invoice lines reference only `product_id` and read the current price from `products`. The price at the time of sale is a historical fact and must be stored on the order line (`unit_price`). Fix the schema, then backfill historical prices from any logs or payment records available.
 
-## Summary
-
-| Concept | Remember |
-|---------|----------|
-| ER model | Entities → tables, attributes → columns, relationships → keys |
-| Primary key | Unique, NOT NULL, never changes; usually a surrogate `id` |
-| Foreign key | References a parent key; prevents orphans |
-| 1:N | FK on the "many" side |
-| 1:1 | FK that is UNIQUE (or is the PK) |
-| M:N | Junction table with two FKs and a composite PK |
-| ON DELETE | `RESTRICT` (default), `CASCADE` (owned data), `SET NULL` (optional link) |
-| Normalisation | The key (1NF), the whole key (2NF), nothing but the key (3NF) |
-| Denormalise | Only deliberately: historical values, performance |
-
 **Next lesson:** [Joins](09-joins.md), combining related tables back together in queries.

@@ -486,18 +486,4 @@ Use a fresh `ksr_shop` (and create the `accounts` table from this lesson).
 !!! interview "Scenario: a product search page became slow after the catalogue grew to 2 million rows. How do you investigate?"
     Find the slow query (slow query log or APM), run `EXPLAIN` on it, and look for full table scans or filesort on large tables. Add indexes on the filter, join and sort columns (composite indexes in the right order), avoid functions on indexed columns and leading-wildcard `LIKE`, select only the needed columns, paginate, and consider FULLTEXT or a search engine for text search.
 
-## Summary
-
-| Topic | Remember |
-|-------|----------|
-| Transaction | `START TRANSACTION` → statements → `COMMIT` or `ROLLBACK` |
-| ACID | Atomicity, Consistency, Isolation, Durability |
-| Savepoint | `SAVEPOINT s;` … `ROLLBACK TO SAVEPOINT s;` |
-| Autocommit | On by default; DDL always commits immediately |
-| Isolation | MySQL default `REPEATABLE READ`; `FOR UPDATE` locks rows |
-| Index | B-tree for fast lookups; `CREATE INDEX idx ON t (cols)` |
-| EXPLAIN | `EXPLAIN FORMAT=TREE SELECT …`: "Table scan" vs "Index lookup" |
-| Composite | Leftmost-prefix rule; no functions on indexed columns |
-| Users | `CREATE USER`, `GRANT`, `REVOKE`, `SHOW GRANTS`; least privilege |
-
 **Next lesson:** [Python + MySQL](13-python-mysql.md), connecting your Python code to the database safely.

@@ -19,6 +19,9 @@ description: Create, read, update and delete rows with INSERT, SELECT, UPDATE an
 
 **Prerequisites:** [Creating Tables & Data Types](03-creating-tables.md). Make sure the [ksr_shop database](02-mysql-setup.md#loading-the-ksr_shop-database) is loaded and run `USE ksr_shop;`.
 
+!!! info "Start from a fresh copy"
+    This lesson **changes** the data in `ksr_shop`, and every output below assumes you started from a fresh copy. If you are repeating the lesson, or your results don't match, [reload `ksr_shop.sql`](02-mysql-setup.md#loading-the-ksr_shop-database) and start again from the top. Reloading takes a few seconds and you can do it as often as you like.
+
 ## What is CRUD?
 
 Almost every feature of every application comes down to four operations on data:
@@ -33,7 +36,7 @@ Almost every feature of every application comes down to four operations on data:
 !!! example "Real-life analogy: a contacts app"
     Adding a contact is **Create**, scrolling your contacts is **Read**, editing a number is **Update**, and removing someone is **Delete**. Your phone's contacts app is a CRUD app, and so are Instagram, Swiggy and banking apps, just with more tables.
 
-These map directly to the REST API methods from the Python module: `POST` → `INSERT`, `GET` → `SELECT`, `PUT/PATCH` → `UPDATE`, `DELETE` → `DELETE`.
+If you have built or used a REST API, the four operations will look familiar: `POST` → `INSERT`, `GET` → `SELECT`, `PUT/PATCH` → `UPDATE`, `DELETE` → `DELETE`. If you haven't, skip this line; you'll meet it in the backend module.
 
 ## Create: INSERT
 
@@ -96,7 +99,28 @@ SELECT id, name, brand, price FROM products WHERE id > 15;
 +----+--------------+----------+--------+
 ```
 
-One multi-row `INSERT` is much faster than many single inserts, which matters when importing thousands of rows.
+One multi-row `INSERT` is much faster than many single inserts, which matters when importing thousands of rows. After a multi-row insert, `LAST_INSERT_ID()` returns the id of the **first** new row (16 here), not the last.
+
+### Leaving a column out
+
+You don't have to give a value for every column. Sameer hasn't shared a phone number, so leave `phone` out of both lists:
+
+```sql
+INSERT INTO customers (name, email, city, joined_on)
+VALUES ('Sameer Khan', 'sameer@example.com', 'Lucknow', '2025-10-21');
+
+SELECT id, name, city, phone FROM customers WHERE email = 'sameer@example.com';
+```
+
+```{ .text .output }
++----+-------------+---------+-------+
+| id | name        | city    | phone |
++----+-------------+---------+-------+
+| 12 | Sameer Khan | Lucknow | NULL  |
++----+-------------+---------+-------+
+```
+
+A column you leave out gets its `DEFAULT` value, or `NULL` if it has no default. That only works when the column allows it: leave out `city`, which is `NOT NULL` with no default, and MySQL rejects the row.
 
 !!! tip "Always list the columns"
     `INSERT INTO customers VALUES (...)` without a column list also works, but it depends on the exact column **order** and count, so it breaks the moment someone adds a column. Always name the columns.
@@ -138,6 +162,7 @@ SELECT name, city FROM customers;
 | Vikram Joshi | Mumbai    |
 | Priya Sharma | Bangalore |
 | Neha Gupta   | Jaipur    |
+| Sameer Khan  | Lucknow   |
 +--------------+-----------+
 ```
 
@@ -225,6 +250,19 @@ SET column1 = value1, column2 = value2
 WHERE condition;
 ```
 
+!!! info "Workbench users: safe update mode"
+    MySQL Workbench turns on **safe update mode** by default. It blocks any `UPDATE` or `DELETE` whose `WHERE` doesn't use a key column such as `id`, and shows `Error Code: 1175. You are using safe update mode...`. It exists to stop you changing every row by accident, so keep it on.
+
+    The examples in this lesson filter on key columns, so they run as they are. If a statement of your own is blocked and you are sure it is correct, switch the mode off for that statement and straight back on:
+
+    ```{ .sql .no-run }
+    SET SQL_SAFE_UPDATES = 0;
+    -- your UPDATE or DELETE here
+    SET SQL_SAFE_UPDATES = 1;
+    ```
+
+    The `mysql` command line has no safe update mode by default.
+
 Kiran finally added a phone number:
 
 ```sql
@@ -243,15 +281,41 @@ SELECT id, name, phone FROM customers WHERE id = 3;
 +----+-----------+------------+
 ```
 
-Update several columns, and use the column's current value in the calculation. Here we restock Wings of Fire and raise its price by 10%:
+### Read the result message
+
+An `UPDATE` doesn't show you rows. It shows a short message, and reading it is how you know the statement did what you meant. Right after the `UPDATE` above, the command line printed:
+
+```{ .text .output }
+Query OK, 1 row affected (0.01 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+```
+
+`Rows matched` is how many rows the `WHERE` found. `Changed` is how many actually got a new value. The time will differ on your machine, and Workbench shows the same numbers in its **Output** panel at the bottom.
+
+Now watch what a wrong `WHERE` looks like. There is no customer 300:
+
+```{ .sql .no-run }
+UPDATE customers
+SET phone = '9876500003'
+WHERE id = 300;
+```
+
+```{ .text .output }
+Query OK, 0 rows affected (0.00 sec)
+Rows matched: 0  Changed: 0  Warnings: 0
+```
+
+**There is no error.** MySQL did exactly what you asked: it updated every row with `id = 300`, and there were none. When an update "doesn't work", `Rows matched: 0` is the first thing to look for.
+
+Update several columns, and use the column's current value in the calculation. Here we restock Wings of Fire (product 10) and raise its price by 10%:
 
 ```sql
 UPDATE products
 SET stock = stock + 50,
     price = price * 1.10
-WHERE name = 'Wings of Fire';
+WHERE id = 10;
 
-SELECT name, price, stock FROM products WHERE name = 'Wings of Fire';
+SELECT name, price, stock FROM products WHERE id = 10;
 ```
 
 ```{ .text .output }
@@ -262,7 +326,18 @@ SELECT name, price, stock FROM products WHERE name = 'Wings of Fire';
 +---------------+--------+-------+
 ```
 
-Update many rows at once: mark all of Asha's shipped orders as delivered:
+One `UPDATE` changes **every** row its `WHERE` matches. Here we mark all of Asha's shipped orders as delivered.
+
+!!! question "Predict first: how many rows will change?"
+    Asha is customer 1. Before you run the `UPDATE`, run a `SELECT` with the **same** `WHERE`:
+
+    ```{ .sql .no-run }
+    SELECT id, status FROM orders WHERE customer_id = 1 AND status = 'shipped';
+    ```
+
+    Count the rows it returns. That is how many rows the `UPDATE` will change, and the result message should say the same number.
+
+Now the update:
 
 ```sql
 UPDATE orders
@@ -282,6 +357,8 @@ SELECT id, customer_id, status FROM orders WHERE customer_id = 1;
 +----+-------------+-----------+
 ```
 
+Asha has three orders, but only order 10 was `shipped`, so the message said `Rows matched: 1  Changed: 1`. Orders 1 and 3 were already delivered and were not touched.
+
 !!! danger "Never forget WHERE"
     ```{ .sql .no-run }
     UPDATE products SET price = 99;
@@ -290,11 +367,11 @@ SELECT id, customer_id, status FROM orders WHERE customer_id = 1;
     Without `WHERE`, **every row** in the table is updated: all 18 products now cost ₹99. There is no undo button. Before running an `UPDATE` or `DELETE`, run the same `WHERE` with a `SELECT` first to see exactly which rows will be affected:
 
     ```{ .sql .no-run }
-    SELECT * FROM products WHERE name = 'Wings of Fire';   -- check first
-    UPDATE products SET price = 385 WHERE name = 'Wings of Fire';
+    SELECT * FROM products WHERE id = 10;   -- check first
+    UPDATE products SET price = 385 WHERE id = 10;
     ```
 
-    MySQL Workbench enables **safe update mode** by default, which blocks `UPDATE` and `DELETE` statements that don't filter on a key column. You'll see `Error Code: 1175. You are using safe update mode...`. Keep it on while learning.
+    This is the mistake Workbench's safe update mode blocks. The command line does not protect you.
 
 ## Delete: DELETE
 
@@ -326,7 +403,7 @@ DELETE FROM categories WHERE name = 'Beauty';
 ERROR 1451 (23000): Cannot delete or update a parent row: a foreign key constraint fails (`ksr_shop`.`products`, CONSTRAINT `products_ibfk_1` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`))
 ```
 
-This is a **foreign key** protecting your data: you can't delete a parent row while child rows still reference it. Delete or reassign the children first:
+This is a **foreign key** protecting your data. The category is the **parent** row, and the products that point to it through `category_id` are its **child** rows. You can't delete a parent while children still reference it. Delete or reassign the children first:
 
 ```sql
 DELETE FROM products WHERE category_id = 7;
@@ -351,7 +428,7 @@ SELECT * FROM categories;
 !!! info "Why is this list in alphabetical order, not by id?"
     Without `ORDER BY`, **MySQL doesn't guarantee any order**. Here it happened to read the rows through the `UNIQUE` index on `name`, so they came back alphabetically. Never rely on the "natural" order of rows. When order matters, always say so with `ORDER BY`, as you'll learn in the next lesson.
 
-Some relationships are set up to delete children automatically with `ON DELETE CASCADE`. In ksr_shop, deleting an **order** also deletes its **order_items**:
+Some relationships are set up to delete children automatically with `ON DELETE CASCADE`. In ksr_shop, deleting an **order** also deletes its **order_items**. (`COUNT(*)` counts the rows that match; you'll learn it properly in [Aggregations](06-aggregations-group-by.md).)
 
 ```sql
 SELECT COUNT(*) AS items_before FROM order_items WHERE order_id = 12;
@@ -452,7 +529,9 @@ ERROR 1146 (42S02): Table 'ksr_shop.demo_notes' doesn't exist
 
 The last row of the comparison, "Can be rolled back?", needs transactions, so it has to wait. [Transactions, Indexes & Users](12-transactions-indexes-users.md) explains why a `DELETE` can be undone and a `TRUNCATE` cannot.
 
-## Upsert: Insert or Update
+## Going Further: Upsert (Insert or Update)
+
+*This section is optional. If this is your first time through the lesson, skip to [Common Mistakes](#common-mistakes) and come back later.*
 
 A common need: *"insert this row, but if it already exists, update it instead"*. MySQL does this with `ON DUPLICATE KEY UPDATE`, which kicks in when an insert would break a `PRIMARY KEY` or `UNIQUE` constraint:
 
@@ -486,6 +565,8 @@ Ravi's email already existed, so instead of failing with a duplicate error, MySQ
 | Inserting a child with a non-existent parent | `ERROR 1452 (23000): Cannot add or update a child row: a foreign key constraint fails` | Insert the parent first; use a valid id |
 | Expecting a `SELECT` alias to be saved | Aliases and calculated columns exist only in the result | Use `ALTER TABLE` + `UPDATE` to store data |
 | `= NULL` in WHERE | Matches nothing | Use `IS NULL` (next lesson) |
+| An `UPDATE` that "does nothing" | `Rows matched: 0`, no error | The `WHERE` found no rows; check it with a `SELECT` |
+| `Error Code: 1175` in Workbench | Safe update mode blocked a `WHERE` without a key column | Filter on a key such as `id`, or switch the mode off for that one statement |
 
 ## Practice Exercises
 
@@ -533,6 +614,9 @@ Use `ksr_shop`. Reset it any time by re-running `ksr_shop.sql`.
     SELECT name, salary FROM employees WHERE department = 'Support';
     UPDATE employees SET salary = salary + 5000 WHERE department = 'Support';
     SELECT name, salary FROM employees WHERE department = 'Support';
+    -- Workbench: `department` is not a key column, so safe update mode blocks this
+    -- with Error 1175. The SELECT showed exactly which rows will change, so run
+    -- SET SQL_SAFE_UPDATES = 0; before the UPDATE and SET SQL_SAFE_UPDATES = 1; after.
 
     -- 7
     DELETE FROM customers WHERE id = 6;
@@ -568,19 +652,5 @@ Use `ksr_shop`. Reset it any time by re-running `ksr_shop.sql`.
 
 !!! interview "Scenario: a teammate ran `UPDATE orders SET status = 'cancelled'` in production by mistake. What should happen next, and how do you prevent it?"
     Stop further writes if possible and restore the affected data from the latest backup or binary logs (point-in-time recovery). Prevention: never run ad-hoc DML on production without review; use transactions (`START TRANSACTION`, check, then `COMMIT`); keep safe update mode on; give developers read-only production access; and make changes through tested scripts or migrations.
-
-## Summary
-
-| Operation | Syntax |
-|-----------|--------|
-| Insert one | `INSERT INTO t (c1, c2) VALUES (v1, v2);` |
-| Insert many | `INSERT INTO t (c1, c2) VALUES (...), (...), (...);` |
-| New id | `SELECT LAST_INSERT_ID();` |
-| Read | `SELECT c1, c2 FROM t WHERE ...;` · `AS` for aliases · calculated columns |
-| Update | `UPDATE t SET c1 = v1, c2 = c2 + 1 WHERE ...;` |
-| Delete | `DELETE FROM t WHERE ...;` |
-| Remove | `DELETE` chosen rows · `TRUNCATE` all rows · `DROP` the table |
-| Upsert | `INSERT ... VALUES (...) AS new ON DUPLICATE KEY UPDATE c = new.c;` |
-| Safety | `SELECT` with the same `WHERE` first; foreign keys block orphan rows; consider soft deletes |
 
 **Next lesson:** [Filtering, Sorting & Pagination](05-filtering-sorting.md), finding exactly the rows you need.
