@@ -2,7 +2,7 @@
 lesson: true
 category: MySQL
 short: CRUD
-description: Create, read, update and delete rows with INSERT, SELECT, UPDATE and DELETE; column aliases, safe updates, foreign key protection and upserts.
+description: Create, read, update and delete rows with INSERT, SELECT, UPDATE and DELETE; column aliases, safe updates, foreign key protection, DELETE vs TRUNCATE vs DROP, and upserts.
 ---
 
 # CRUD: Insert, Select, Update, Delete
@@ -14,6 +14,7 @@ description: Create, read, update and delete rows with INSERT, SELECT, UPDATE an
     - Read data with `SELECT`: chosen columns, all columns, aliases and simple filters
     - Change data safely with `UPDATE ... WHERE`
     - Remove data with `DELETE ... WHERE`, and understand how foreign keys protect related rows
+    - Explain the difference between `DELETE`, `TRUNCATE` and `DROP`
     - Avoid the most dangerous mistake in SQL: forgetting `WHERE`
 
 **Prerequisites:** [Creating Tables & Data Types](03-creating-tables.md). Make sure the [ksr_shop database](02-mysql-setup.md#loading-the-ksr_shop-database) is loaded and run `USE ksr_shop;`.
@@ -376,6 +377,81 @@ You'll design these rules yourself in [Database Design](08-database-design.md).
 !!! realworld "In Real Projects"
     Many companies **never actually delete** important records like customers or orders. Instead they do a **soft delete**: add a column such as `is_deleted BOOLEAN DEFAULT FALSE` or `deleted_at DATETIME`, and "deleting" just sets it with an `UPDATE`. The data stays available for audits, refunds and analytics, and can be restored if a user deletes something by mistake.
 
+### DELETE vs TRUNCATE vs DROP
+
+You have now used all three commands that remove things: `TRUNCATE` and `DROP` in the [previous lesson](03-creating-tables.md#removing-data-and-tables-truncate-and-drop), and `DELETE` here. Interviewers love asking how they differ.
+
+| | `DELETE FROM t WHERE ...` | `TRUNCATE TABLE t` | `DROP TABLE t` |
+|---|---|---|---|
+| **Category** | DML | DDL | DDL |
+| **Removes** | The rows that match | **All** rows | The whole table |
+| **`WHERE` allowed?** | ✅ | ❌ | ❌ |
+| **Table still exists?** | ✅ | ✅ (empty) | ❌ |
+| **AUTO_INCREMENT** | Continues | Restarts at 1 | Gone |
+| **Can be rolled back?** | ✅ inside a transaction | ❌ | ❌ |
+
+Don't take the table on trust. See it on a small throwaway table:
+
+```sql
+CREATE TABLE demo_notes (
+    id   INT PRIMARY KEY AUTO_INCREMENT,
+    note VARCHAR(50) NOT NULL
+);
+
+INSERT INTO demo_notes (note) VALUES ('first'), ('second'), ('third');
+```
+
+**`DELETE`** removes the row you choose, and the id counter carries on:
+
+```sql
+DELETE FROM demo_notes WHERE id = 3;
+INSERT INTO demo_notes (note) VALUES ('fourth');
+
+SELECT * FROM demo_notes;
+```
+
+```{ .text .output }
++----+--------+
+| id | note   |
++----+--------+
+|  1 | first  |
+|  2 | second |
+|  4 | fourth |
++----+--------+
+```
+
+The new row got `id` 4, not 3. A deleted id is never reused.
+
+**`TRUNCATE`** removes every row, and the counter starts again:
+
+```sql
+TRUNCATE TABLE demo_notes;
+INSERT INTO demo_notes (note) VALUES ('fresh start');
+
+SELECT * FROM demo_notes;
+```
+
+```{ .text .output }
++----+-------------+
+| id | note        |
++----+-------------+
+|  1 | fresh start |
++----+-------------+
+```
+
+**`DROP`** removes the table itself:
+
+```sql
+DROP TABLE demo_notes;
+SELECT * FROM demo_notes;
+```
+
+```{ .text .output }
+ERROR 1146 (42S02): Table 'ksr_shop.demo_notes' doesn't exist
+```
+
+The last row of the comparison, "Can be rolled back?", needs transactions, so it has to wait. [Transactions, Indexes & Users](12-transactions-indexes-users.md) explains why a `DELETE` can be undone and a `TRUNCATE` cannot.
+
 ## Upsert: Insert or Update
 
 A common need: *"insert this row, but if it already exists, update it instead"*. MySQL does this with `ON DUPLICATE KEY UPDATE`, which kicks in when an insert would break a `PRIMARY KEY` or `UNIQUE` constraint:
@@ -487,6 +563,9 @@ Use `ksr_shop`. Reset it any time by re-running `ksr_shop.sql`.
 !!! interview "5. What is a soft delete and why use it?"
     Marking a row as deleted (for example `deleted_at = NOW()` or `is_deleted = 1`) instead of physically removing it. It preserves history for audits and analytics, allows recovery, and avoids breaking foreign key relationships. Queries must then filter out soft-deleted rows.
 
+!!! interview "6. What is the difference between DELETE, TRUNCATE and DROP?"
+    `DELETE` (DML) removes selected rows with `WHERE`, can be rolled back inside a transaction, and doesn't reset AUTO_INCREMENT. `TRUNCATE` (DDL) removes all rows quickly, can't be rolled back, and resets AUTO_INCREMENT. `DROP` (DDL) removes the entire table, structure and data.
+
 !!! interview "Scenario: a teammate ran `UPDATE orders SET status = 'cancelled'` in production by mistake. What should happen next, and how do you prevent it?"
     Stop further writes if possible and restore the affected data from the latest backup or binary logs (point-in-time recovery). Prevention: never run ad-hoc DML on production without review; use transactions (`START TRANSACTION`, check, then `COMMIT`); keep safe update mode on; give developers read-only production access; and make changes through tested scripts or migrations.
 
@@ -500,6 +579,7 @@ Use `ksr_shop`. Reset it any time by re-running `ksr_shop.sql`.
 | Read | `SELECT c1, c2 FROM t WHERE ...;` · `AS` for aliases · calculated columns |
 | Update | `UPDATE t SET c1 = v1, c2 = c2 + 1 WHERE ...;` |
 | Delete | `DELETE FROM t WHERE ...;` |
+| Remove | `DELETE` chosen rows · `TRUNCATE` all rows · `DROP` the table |
 | Upsert | `INSERT ... VALUES (...) AS new ON DUPLICATE KEY UPDATE c = new.c;` |
 | Safety | `SELECT` with the same `WHERE` first; foreign keys block orphan rows; consider soft deletes |
 
