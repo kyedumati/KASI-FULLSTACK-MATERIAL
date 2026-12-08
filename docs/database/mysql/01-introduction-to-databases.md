@@ -36,7 +36,30 @@ Think about what an app like Amazon or Swiggy stores every second: users, produc
 
 ## Why Not Excel or Text Files?
 
-In the Python module you saved data to CSV and JSON files. That's fine for small personal scripts, but real applications hit serious limits:
+If you have ever kept data in an Excel sheet or a CSV file, you already know the simplest way to store it. That's fine for a small personal list. Now look at what happens when a shop runs on one shared sheet.
+
+!!! question "Spot the problems"
+    This is the order sheet of a small online shop. Four orders, typed in by three different employees. Before you read on, find at least five things that are wrong with it.
+
+    | Order | Customer | Email | City | Product | Price | Qty |
+    |-------|----------|-------|------|---------|-------|-----|
+    | 101 | Asha Reddy | asha@example.com | Hyderabad | Airdopes 141 | 1299 | 1 |
+    | 102 | Ravi Kumar | ravi@example.com | Bangalore | iPhone 15 | 79999 | 1 |
+    | 103 | asha reddy | asha@example.com | Hyd | USB-C Cable | abc | 2 |
+    | 104 | Ravi Kumar | ravi.k@example.com | Bangalore | iphone 15 | 79,999 | |
+
+??? success "What's wrong with the sheet (click to expand)"
+
+    1. **The same customer is typed two ways:** `Asha Reddy` and `asha reddy`. Is that one customer or two?
+    2. **The same city is typed two ways:** `Hyderabad` and `Hyd`. A search for "Hyderabad" misses order 103.
+    3. **A price of `abc`:** nothing stopped a wrong value going into a number column.
+    4. **Two emails for Ravi:** which one is correct? His details are copied into every order, so they can disagree.
+    5. **The same price is typed two ways:** `79999` and `79,999`. The sheet can't add them up reliably.
+    6. **An empty quantity:** how many did Ravi order in 104?
+
+    And that is with four rows and three employees. Imagine 50,000 orders a month.
+
+Every one of those mistakes is something a database can refuse. Here is the full comparison:
 
 | Problem | Files / Excel | Database |
 |---------|---------------|----------|
@@ -92,49 +115,65 @@ Here is the `customers` table from **ksr_shop**, the practice database you'll us
 | **Column** | Field, attribute | One property, with a fixed data type (`email`, `city`) |
 | **Row** | Record, tuple | One item: one customer |
 | **Primary key** | PK | A column whose value uniquely identifies each row (`id`) |
-| **Foreign key** | FK | A column that points to a primary key in another table |
+| **Foreign key** | FK | A column that points to a primary key in another table (shown just below) |
 | **NULL** | | "No value / unknown" (Kiran's phone) |
 
 ### Tables are connected
 
-Instead of copying a customer's name and city into every order, an order stores only the customer's **id**:
+Remember Ravi's two emails in the messy sheet? That happened because his details were copied into every order. A relational database stores each customer **once**, in `customers`. An order then stores only that customer's **id**.
+
+Here are the first three rows of the `orders` table:
+
+| id | customer_id | order_date | status |
+|----|-------------|------------|--------|
+| 1 | 1 | 2025-06-05 | delivered |
+| 2 | 2 | 2025-06-18 | delivered |
+| 3 | 1 | 2025-07-02 | delivered |
+
+Order 3 has `customer_id = 1`. Look up `id = 1` in `customers` and you find Asha Reddy from Hyderabad:
 
 ```mermaid
-erDiagram
-  CUSTOMERS ||--o{ ORDERS : places
-  ORDERS ||--|{ ORDER_ITEMS : contains
-  PRODUCTS ||--o{ ORDER_ITEMS : "appears in"
-  CATEGORIES ||--o{ PRODUCTS : groups
+flowchart LR
+  O["<b>orders</b> row<br/>id = 3<br/>customer_id = 1<br/>order_date = 2025-07-02"] -->|"customer_id = 1 points to id = 1"| C["<b>customers</b> row<br/>id = 1<br/>name = Asha Reddy<br/>city = Hyderabad"]
 ```
 
-That's why it's called **relational**: tables are linked by **relationships**, and SQL can **join** them back together when you need the full picture. You'll design these in [Database Design](08-database-design.md) and combine them in [Joins](09-joins.md).
+`orders.customer_id` is a **foreign key**: a column whose value must match a primary key in another table. Orders 1 and 3 both point to Asha, so her name, email and city are stored in one place only. If she moves to Chennai, you change one row and every order sees the new city.
+
+That's why it's called **relational**: tables are linked by **relationships**, and SQL can **join** them back together when you need the full picture. You'll design these links in [Database Design](08-database-design.md) and combine tables in [Joins](09-joins.md).
 
 ## Relational vs Non-Relational (NoSQL)
 
 | | Relational (SQL) | Non-relational (NoSQL) |
 |---|---|---|
-| **Structure** | Tables with a fixed schema | Documents, key-value pairs, graphs, wide columns |
+| **Structure** | Tables with a fixed **schema** (the list of columns and their data types, decided in advance) | Documents, key-value pairs, graphs, wide columns |
 | **Language** | SQL (standard) | Each database has its own API |
 | **Relationships** | Strong: foreign keys and joins | Usually embedded or handled in application code |
 | **Consistency** | Strong (ACID transactions) | Often trades consistency for scale and speed |
 | **Best for** | Orders, payments, banking, inventory, HR | Chat messages, logs, caching, real-time feeds, flexible data |
 | **Examples** | **MySQL**, PostgreSQL, Oracle, SQL Server, SQLite | MongoDB, Redis, Cassandra, DynamoDB, Neo4j |
 
+Two terms from this table that interviewers expect you to know:
+
+- **ACID** stands for Atomicity, Consistency, Isolation, Durability: the four guarantees that make a transaction safe. You'll learn each one in [Transactions, Indexes & Users](12-transactions-indexes-users.md).
+- **Scale** means handling more data and more users. **Vertical scaling** is buying a bigger server. **Horizontal scaling** is adding more servers and spreading the data across them, which many NoSQL databases are built for.
+
 **DBMS vs RDBMS**
 
 | DBMS | RDBMS |
 |------|-------|
-| Any software that manages data | A DBMS that stores data in related tables |
-| May store data as files or documents | Uses tables, keys and relationships |
-| Relationships not enforced | Enforces relationships with foreign keys |
-| Example: file systems, early DBMSs | Example: MySQL, PostgreSQL, Oracle |
+| Any software that stores and manages data | A DBMS built on the relational model |
+| Data may be documents, key-value pairs or graphs | Data is always in tables with rows and columns |
+| Relationships are often left to the application code | Enforces relationships with foreign keys |
+| Example: MongoDB, Redis (DBMSs, but not relational) | Example: MySQL, PostgreSQL, Oracle |
+
+Every RDBMS is a DBMS, but not every DBMS is an RDBMS.
 
 !!! tip "Which should you learn first?"
     Relational databases and SQL. Most business applications (banking, e-commerce, ERP, HR, ticketing) run on relational databases, SQL is asked in almost every developer interview, and the concepts transfer directly to NoSQL later.
 
 ## Where MySQL Fits in Full Stack
 
-**MySQL** is the world's most popular open-source relational database. It's free, fast and runs everywhere, and it powers sites like Facebook (originally), YouTube, Uber and Booking.com, plus countless Indian startups.
+**MySQL** is one of the world's most popular open-source relational databases. It's free, fast and runs everywhere, and it powers sites like Facebook, YouTube, Uber and Booking.com, plus countless Indian startups.
 
 In this course, MySQL is the **data layer** of every application you build:
 
@@ -151,7 +190,36 @@ flowchart LR
 3. The backend runs SQL against MySQL: *"get this customer's orders"*.
 4. MySQL returns rows; the backend converts them to JSON; React shows them.
 
-Here's a taste of the SQL you'll write by the end of this module. It answers: *"Who are our top customers by amount spent on delivered orders?"*
+### Your first look at SQL
+
+SQL reads almost like English. This query answers: *"Which customers live in Hyderabad?"*
+
+```sql
+SELECT name, city
+FROM customers
+WHERE city = 'Hyderabad';
+```
+
+```{ .text .output }
++------------+-----------+
+| name       | city      |
++------------+-----------+
+| Asha Reddy | Hyderabad |
+| Kiran Rao  | Hyderabad |
++------------+-----------+
+```
+
+Read it one line at a time:
+
+| Line | Meaning |
+|------|---------|
+| `SELECT name, city` | Show me these two columns |
+| `FROM customers` | from the `customers` table |
+| `WHERE city = 'Hyderabad'` | but only the rows where the city is Hyderabad |
+
+Compare the output with the `customers` table above: rows 1 and 3 matched, row 2 (Bangalore) did not. You'll type this query yourself in the [next lesson](02-mysql-setup.md), as soon as MySQL is installed.
+
+And here is where you'll be by the end of this module. This query answers: *"Who are our top customers by amount spent on delivered orders?"*
 
 ```sql
 SELECT c.name, SUM(oi.quantity * oi.unit_price) AS total_spent
@@ -159,7 +227,7 @@ FROM customers c
 JOIN orders o       ON o.customer_id = c.id
 JOIN order_items oi ON oi.order_id = o.id
 WHERE o.status = 'delivered'
-GROUP BY c.name
+GROUP BY c.id, c.name
 ORDER BY total_spent DESC
 LIMIT 3;
 ```
@@ -174,7 +242,7 @@ LIMIT 3;
 +------------+-------------+
 ```
 
-Don't worry about understanding it yet. By [lesson 09](09-joins.md) you'll write queries like this yourself.
+Don't worry about understanding it yet. It combines three tables, and by [lesson 09](09-joins.md) you'll write queries like this yourself.
 
 !!! realworld "In Real Projects"
     Django and Spring Boot both have **ORMs** (Object-Relational Mappers) that generate SQL for you from Python or Java classes. But every serious backend developer still needs SQL: to design tables, debug slow queries, write reports and pass interviews. ORMs are built on the SQL you'll learn here.
@@ -219,13 +287,19 @@ Don't worry about understanding it yet. By [lesson 09](09-joins.md) you'll write
     SQL (Structured Query Language) is the standard language for working with relational databases. MySQL is a specific relational database management system that implements SQL (with some extensions of its own).
 
 !!! interview "4. When would you choose NoSQL over a relational database?"
-    When the data is unstructured or its shape changes often, when you need massive horizontal scale for simple access patterns (logs, sessions, chat, caching), or when relationships and multi-row transactions are not central. For financial or highly relational data, a relational database is usually the right choice.
+    When the data is unstructured or its shape changes often, when you need massive horizontal scale (many servers sharing the load) for simple access patterns (logs, sessions, chat, caching), or when relationships and multi-row transactions are not central. For financial or highly relational data, a relational database is usually the right choice.
 
 !!! interview "5. What is a primary key?"
-    A column (or set of columns) that uniquely identifies each row. It must be unique and NOT NULL, and a table can have only one primary key. Usually it's a surrogate `id INT AUTO_INCREMENT`.
+    A column (or set of columns) that uniquely identifies each row. It must be unique and NOT NULL, and a table can have only one primary key. Usually it's a **surrogate key**: a column like `id INT AUTO_INCREMENT` that has no business meaning and exists only to identify the row.
+
+!!! interview "6. What is a foreign key?"
+    A column in one table whose value must match a primary key in another table. `orders.customer_id` refers to `customers.id`, so every order belongs to a real customer. The database rejects an order for a customer that doesn't exist.
+
+!!! interview "7. What is NULL?"
+    NULL means the value is missing or unknown. It is not `0` and it is not an empty string. A customer with a NULL phone has no phone number on record.
 
 !!! interview "Scenario: a startup stores orders in Google Sheets and now has 50,000 orders a month with frequent data mistakes. What would you recommend?"
-    Move to a relational database like MySQL: design tables for customers, products, orders and order items with primary and foreign keys and constraints (NOT NULL, UNIQUE, CHECK) to stop bad data; use transactions for order placement; add indexes for common searches; and put a backend API in front of it instead of letting staff edit raw data.
+    Move to a relational database like MySQL: design tables for customers, products, orders and order items with primary and foreign keys and constraints (NOT NULL, UNIQUE, CHECK) to stop bad data; use transactions for order placement; add indexes for common searches; and put a backend API in front of it instead of letting staff edit raw data. (Constraints are covered in lesson 03, transactions and indexes in lesson 12.)
 
 ## Summary
 
@@ -236,7 +310,8 @@ Don't worry about understanding it yet. By [lesson 09](09-joins.md) you'll write
 | DBMS | Software that manages databases safely (MySQL) |
 | Why not files | Concurrency, scale, integrity, relationships, security, crash safety |
 | Relational | Tables (rows × columns) linked by primary and foreign keys |
-| NoSQL | Documents, key-value pairs, graphs; flexible schema, horizontal scale |
+| Foreign key | A column that points to a primary key in another table (`orders.customer_id`) |
+| NoSQL | Documents, key-value pairs, graphs; flexible schema, horizontal scale (more servers) |
 | SQL vs MySQL | Language vs database system |
 | Full stack | React → backend API → MySQL; the frontend never talks to the DB directly |
 
