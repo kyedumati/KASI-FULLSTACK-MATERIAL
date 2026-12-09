@@ -262,7 +262,7 @@ Don't worry about understanding it yet. It combines three tables, and by [lesson
 1. In your own words, explain the difference between **data**, a **database** and a **DBMS**.
 2. List four problems you'd face if an online shop stored all orders in one Excel file shared by 50 employees.
 3. For a **food delivery app**, list five tables you'd need and three columns for each.
-4. Which column would make a good **primary key** for a `students` table: `name`, `email`, `phone` or a new `id` column? Explain.
+4. Which column would make a good **primary key** for a `customers` table: `name`, `email`, `phone` or a new `id` column? Explain.
 5. Classify each as better suited to **SQL** or **NoSQL**: bank transactions, chat messages, product catalogue with orders, website click logs, hospital patient records.
 6. Draw the full stack flow (browser → backend → database) for the action "user updates their delivery address".
 

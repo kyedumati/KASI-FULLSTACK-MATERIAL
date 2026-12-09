@@ -59,53 +59,67 @@ CREATE TABLE table_name (
 );
 ```
 
-Let's create a `students` table for an academy:
+Let's build the `customers` table of an online shop. You have already queried this table in `ksr_shop`; now you create it yourself in `ksr_practice`. It has one extra column, `wallet_balance`, for the money a customer keeps in their shop wallet.
 
 ```sql
-CREATE TABLE students (
-    id        INT PRIMARY KEY AUTO_INCREMENT,
-    name      VARCHAR(100) NOT NULL,
-    email     VARCHAR(100) NOT NULL UNIQUE,
-    phone     VARCHAR(15),
-    course    VARCHAR(50)  NOT NULL DEFAULT 'Full Stack Python',
-    fee_paid  DECIMAL(10, 2) NOT NULL DEFAULT 0 CHECK (fee_paid >= 0),
-    joined_on DATE NOT NULL
+CREATE TABLE customers (
+    id             INT PRIMARY KEY AUTO_INCREMENT,
+    name           VARCHAR(100) NOT NULL,
+    email          VARCHAR(100) NOT NULL UNIQUE,
+    city           VARCHAR(50)  NOT NULL,
+    phone          VARCHAR(15),
+    wallet_balance DECIMAL(10, 2) NOT NULL DEFAULT 0 CHECK (wallet_balance >= 0),
+    joined_on      DATE NOT NULL
 );
 
-DESCRIBE students;
+DESCRIBE customers;
 ```
 
 ```{ .text .output }
-+-----------+---------------+------+-----+-------------------+----------------+
-| Field     | Type          | Null | Key | Default           | Extra          |
-+-----------+---------------+------+-----+-------------------+----------------+
-| id        | int           | NO   | PRI | NULL              | auto_increment |
-| name      | varchar(100)  | NO   |     | NULL              |                |
-| email     | varchar(100)  | NO   | UNI | NULL              |                |
-| phone     | varchar(15)   | YES  |     | NULL              |                |
-| course    | varchar(50)   | NO   |     | Full Stack Python |                |
-| fee_paid  | decimal(10,2) | NO   |     | 0.00              |                |
-| joined_on | date          | NO   |     | NULL              |                |
-+-----------+---------------+------+-----+-------------------+----------------+
++----------------+---------------+------+-----+---------+----------------+
+| Field          | Type          | Null | Key | Default | Extra          |
++----------------+---------------+------+-----+---------+----------------+
+| id             | int           | NO   | PRI | NULL    | auto_increment |
+| name           | varchar(100)  | NO   |     | NULL    |                |
+| email          | varchar(100)  | NO   | UNI | NULL    |                |
+| city           | varchar(50)   | NO   |     | NULL    |                |
+| phone          | varchar(15)   | YES  |     | NULL    |                |
+| wallet_balance | decimal(10,2) | NO   |     | 0.00    |                |
+| joined_on      | date          | NO   |     | NULL    |                |
++----------------+---------------+------+-----+---------+----------------+
 ```
+
+Each line is one column: its **name**, its **data type**, and then any **rules** for it. Read the table one line at a time:
+
+| Column | In plain words |
+|--------|----------------|
+| `id` | A whole number that identifies the customer. MySQL fills it in: 1, 2, 3 and so on |
+| `name` | Text up to 100 characters. Every customer must have one |
+| `email` | Required, and no two customers can share the same email |
+| `city` | Required text |
+| `phone` | Optional. It has no rule, so it can be left empty (`NULL`) |
+| `wallet_balance` | Money. It starts at 0 if you don't give a value, and it can never go below 0 |
+| `joined_on` | A date, and it is required |
+
+The words after the data type (`PRIMARY KEY`, `NOT NULL`, `UNIQUE`, `DEFAULT`, `CHECK`) are called **constraints**. The next section covers data types, and the section after that shows every constraint in action.
 
 **Naming conventions** used by most teams:
 
 - `snake_case` for table and column names: `order_items`, `joined_on`
-- Plural table names (`students`, `orders`); singular is also common, so pick one and be consistent
-- `id` for the primary key; the singular table name plus `_id` for foreign keys (`student_id` points to `students`)
+- Plural table names (`customers`, `orders`); singular is also common, so pick one and be consistent
+- `id` for the primary key; the singular table name plus `_id` for foreign keys (`customer_id` points to `customers`)
 - Avoid spaces, hyphens and reserved words (`order`, `group`, `select`)
 
 !!! mistake "Common Mistake: creating a table that already exists"
     ```sql
-    CREATE TABLE students (id INT);
+    CREATE TABLE customers (id INT);
     ```
 
     ```{ .text .output }
-    ERROR 1050 (42S01): Table 'students' already exists
+    ERROR 1050 (42S01): Table 'customers' already exists
     ```
 
-    Use `CREATE TABLE IF NOT EXISTS students (...)` in scripts that may run more than once.
+    Use `CREATE TABLE IF NOT EXISTS customers (...)` in scripts that may run more than once.
 
 ## Choosing Data Types
 
@@ -147,11 +161,11 @@ Every column has a **data type** that decides what values it can store and how m
 
 | Type | Format | Use for |
 |------|--------|---------|
-| `DATE` | `YYYY-MM-DD` | Birthdays, joining dates, order dates |
-| `TIME` | `HH:MM:SS` | Class timings |
-| `DATETIME` | `YYYY-MM-DD HH:MM:SS` | Appointment slots, events |
+| `DATE` | `YYYY-MM-DD` | Order dates, joining dates, birthdays |
+| `TIME` | `HH:MM:SS` | Shop opening and closing times |
+| `DATETIME` | `YYYY-MM-DD HH:MM:SS` | Delivery slots, sale start and end |
 | `TIMESTAMP` | Same format, stored in UTC | `created_at` / `updated_at` audit columns |
-| `YEAR` | `YYYY` | Graduation year |
+| `YEAR` | `YYYY` | A product's model year |
 
 `DATETIME` and `TIMESTAMP` look the same but behave differently. `DATETIME` stores exactly what you give it and covers the years 1000 to 9999. `TIMESTAMP` is stored in UTC and converted to the connection's time zone when read, and it only covers 1970 to 2038.
 
@@ -200,32 +214,32 @@ created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 | `CHECK (condition)` | The value must satisfy the condition |
 | `FOREIGN KEY` | The value must exist in another table (covered in [Database Design](08-database-design.md)) |
 
-Let's watch the constraints protect the `students` table. To test a rule you need to add a row, so here are two commands one lesson early: **`INSERT`** adds a row to a table, and **`SELECT * FROM students`** shows every row in it. You'll learn both properly in the [next lesson](04-crud-operations.md); for now, type them as shown.
+Let's watch the constraints protect the `customers` table. To test a rule you need to add a row, so here are two commands one lesson early: **`INSERT`** adds a row to a table, and **`SELECT * FROM customers`** shows every row in it. You'll learn both properly in the [next lesson](04-crud-operations.md); for now, type them as shown.
 
 A valid row:
 
 ```sql
-INSERT INTO students (name, email, phone, fee_paid, joined_on)
-VALUES ('Asha Reddy', 'asha@example.com', '9876500001', 15000, '2026-01-10');
+INSERT INTO customers (name, email, city, phone, joined_on)
+VALUES ('Asha Reddy', 'asha@example.com', 'Hyderabad', '9876500001', '2024-01-15');
 
-SELECT * FROM students;
+SELECT * FROM customers;
 ```
 
 ```{ .text .output }
-+----+------------+------------------+------------+-------------------+----------+------------+
-| id | name       | email            | phone      | course            | fee_paid | joined_on  |
-+----+------------+------------------+------------+-------------------+----------+------------+
-|  1 | Asha Reddy | asha@example.com | 9876500001 | Full Stack Python | 15000.00 | 2026-01-10 |
-+----+------------+------------------+------------+-------------------+----------+------------+
++----+------------+------------------+-----------+------------+----------------+------------+
+| id | name       | email            | city      | phone      | wallet_balance | joined_on  |
++----+------------+------------------+-----------+------------+----------------+------------+
+|  1 | Asha Reddy | asha@example.com | Hyderabad | 9876500001 |           0.00 | 2024-01-15 |
++----+------------+------------------+-----------+------------+----------------+------------+
 ```
 
-`id` was assigned by `AUTO_INCREMENT`, and `course` came from its `DEFAULT`. Now let's break each rule.
+We gave no `id` and no `wallet_balance`. `id` was assigned by `AUTO_INCREMENT`, and `wallet_balance` came from its `DEFAULT`. Now let's break each rule.
 
 **`NOT NULL`**: a name is required.
 
 ```sql
-INSERT INTO students (name, email, joined_on)
-VALUES (NULL, 'ravi@example.com', '2026-01-12');
+INSERT INTO customers (name, email, city, joined_on)
+VALUES (NULL, 'ravi@example.com', 'Bangalore', '2024-03-22');
 ```
 
 ```{ .text .output }
@@ -235,40 +249,40 @@ ERROR 1048 (23000): Column 'name' cannot be null
 **`UNIQUE`**: the email is already used.
 
 ```sql
-INSERT INTO students (name, email, joined_on)
-VALUES ('Another Asha', 'asha@example.com', '2026-01-12');
+INSERT INTO customers (name, email, city, joined_on)
+VALUES ('Another Asha', 'asha@example.com', 'Chennai', '2024-03-22');
 ```
 
 ```{ .text .output }
-ERROR 1062 (23000): Duplicate entry 'asha@example.com' for key 'students.email'
+ERROR 1062 (23000): Duplicate entry 'asha@example.com' for key 'customers.email'
 ```
 
-**`CHECK`**: the fee can't be negative.
+**`CHECK`**: a wallet can't hold a negative amount.
 
 ```sql
-INSERT INTO students (name, email, fee_paid, joined_on)
-VALUES ('Ravi Kumar', 'ravi@example.com', -500, '2026-01-12');
+INSERT INTO customers (name, email, city, wallet_balance, joined_on)
+VALUES ('Ravi Kumar', 'ravi@example.com', 'Bangalore', -500, '2024-03-22');
 ```
 
 ```{ .text .output }
-ERROR 3819 (HY000): Check constraint 'students_chk_1' is violated.
+ERROR 3819 (HY000): Check constraint 'customers_chk_1' is violated.
 ```
 
 **Data type**: not a valid date.
 
 ```sql
-INSERT INTO students (name, email, joined_on)
-VALUES ('Ravi Kumar', 'ravi@example.com', '12-01-2026');
+INSERT INTO customers (name, email, city, joined_on)
+VALUES ('Ravi Kumar', 'ravi@example.com', 'Bangalore', '22-03-2024');
 ```
 
 ```{ .text .output }
-ERROR 1292 (22007): Incorrect date value: '12-01-2026' for column 'joined_on' at row 1
+ERROR 1292 (22007): Incorrect date value: '22-03-2024' for column 'joined_on' at row 1
 ```
 
 MySQL dates are always written `'YYYY-MM-DD'`. Every rejected insert left the table unchanged. Only valid data gets in.
 
 !!! tip "Why did my id skip a number?"
-    A rejected insert can still use up an `AUTO_INCREMENT` number. So after the failures above, the next student you add may not get `id` 2. That is normal. An id only has to be **unique**; it doesn't have to be continuous. Never write code that assumes there are no gaps.
+    A rejected insert can still use up an `AUTO_INCREMENT` number. So after the failures above, the next customer you add may not get `id` 2. That is normal. An id only has to be **unique**; it doesn't have to be continuous. Never write code that assumes there are no gaps.
 
 !!! realworld "In Real Projects"
     When a user signs up with an email that already exists, the backend's insert fails with **ERROR 1062 Duplicate entry**. FastAPI, Django and Spring Boot catch this error and return a friendly *"This email is already registered"* message. The database's `UNIQUE` constraint is what guarantees no duplicate accounts, even when two sign-up requests arrive at the same millisecond.
@@ -277,64 +291,64 @@ MySQL dates are always written `'YYYY-MM-DD'`. Every rejected insert left the ta
 
 Requirements change. `ALTER TABLE` modifies an existing table without losing its data.
 
-**Add a column.** The academy now wants each student's city:
+**Add a column.** The shop now wants each customer's PIN code, to check whether it can deliver to them:
 
 ```sql
-ALTER TABLE students ADD COLUMN city VARCHAR(50) AFTER email;
+ALTER TABLE customers ADD COLUMN pincode CHAR(6) AFTER city;
 
-DESCRIBE students;
+DESCRIBE customers;
 ```
 
 ```{ .text .output }
-+-----------+---------------+------+-----+-------------------+----------------+
-| Field     | Type          | Null | Key | Default           | Extra          |
-+-----------+---------------+------+-----+-------------------+----------------+
-| id        | int           | NO   | PRI | NULL              | auto_increment |
-| name      | varchar(100)  | NO   |     | NULL              |                |
-| email     | varchar(100)  | NO   | UNI | NULL              |                |
-| city      | varchar(50)   | YES  |     | NULL              |                |
-| phone     | varchar(15)   | YES  |     | NULL              |                |
-| course    | varchar(50)   | NO   |     | Full Stack Python |                |
-| fee_paid  | decimal(10,2) | NO   |     | 0.00              |                |
-| joined_on | date          | NO   |     | NULL              |                |
-+-----------+---------------+------+-----+-------------------+----------------+
++----------------+---------------+------+-----+---------+----------------+
+| Field          | Type          | Null | Key | Default | Extra          |
++----------------+---------------+------+-----+---------+----------------+
+| id             | int           | NO   | PRI | NULL    | auto_increment |
+| name           | varchar(100)  | NO   |     | NULL    |                |
+| email          | varchar(100)  | NO   | UNI | NULL    |                |
+| city           | varchar(50)   | NO   |     | NULL    |                |
+| pincode        | char(6)       | YES  |     | NULL    |                |
+| phone          | varchar(15)   | YES  |     | NULL    |                |
+| wallet_balance | decimal(10,2) | NO   |     | 0.00    |                |
+| joined_on      | date          | NO   |     | NULL    |                |
++----------------+---------------+------+-----+---------+----------------+
 ```
 
-`city` appears right after `email`, and Asha's existing row has `NULL` in it. Without `AFTER email`, the new column goes to the end.
+`pincode` appears right after `city`, and Asha's existing row has `NULL` in it. Without `AFTER city`, the new column goes to the end.
 
-**Change, rename and remove.** Run these one at a time, and run `DESCRIBE students;` after each to see what changed:
+**Change, rename and remove.** Run these one at a time, and run `DESCRIBE customers;` after each to see what changed:
 
 ```sql
 -- change a column's type or constraints
-ALTER TABLE students MODIFY COLUMN phone VARCHAR(20);
+ALTER TABLE customers MODIFY COLUMN phone VARCHAR(20);
 
 -- rename a column
-ALTER TABLE students RENAME COLUMN joined_on TO enrolled_on;
+ALTER TABLE customers RENAME COLUMN joined_on TO registered_on;
 
 -- remove a column (its data is deleted!)
-ALTER TABLE students DROP COLUMN city;
+ALTER TABLE customers DROP COLUMN pincode;
 
 -- add a constraint later
-ALTER TABLE students ADD CONSTRAINT chk_course CHECK (course <> '');
+ALTER TABLE customers ADD CONSTRAINT chk_name CHECK (name <> '');
 
-DESCRIBE students;
+DESCRIBE customers;
 ```
 
 ```{ .text .output }
-+-------------+---------------+------+-----+-------------------+----------------+
-| Field       | Type          | Null | Key | Default           | Extra          |
-+-------------+---------------+------+-----+-------------------+----------------+
-| id          | int           | NO   | PRI | NULL              | auto_increment |
-| name        | varchar(100)  | NO   |     | NULL              |                |
-| email       | varchar(100)  | NO   | UNI | NULL              |                |
-| phone       | varchar(20)   | YES  |     | NULL              |                |
-| course      | varchar(50)   | NO   |     | Full Stack Python |                |
-| fee_paid    | decimal(10,2) | NO   |     | 0.00              |                |
-| enrolled_on | date          | NO   |     | NULL              |                |
-+-------------+---------------+------+-----+-------------------+----------------+
++----------------+---------------+------+-----+---------+----------------+
+| Field          | Type          | Null | Key | Default | Extra          |
++----------------+---------------+------+-----+---------+----------------+
+| id             | int           | NO   | PRI | NULL    | auto_increment |
+| name           | varchar(100)  | NO   |     | NULL    |                |
+| email          | varchar(100)  | NO   | UNI | NULL    |                |
+| city           | varchar(50)   | NO   |     | NULL    |                |
+| phone          | varchar(20)   | YES  |     | NULL    |                |
+| wallet_balance | decimal(10,2) | NO   |     | 0.00    |                |
+| registered_on  | date          | NO   |     | NULL    |                |
++----------------+---------------+------+-----+---------+----------------+
 ```
 
-`phone` is now `varchar(20)`, `joined_on` has become `enrolled_on`, and `city` is gone again.
+`phone` is now `varchar(20)`, `joined_on` has become `registered_on`, and `pincode` is gone again. The new `chk_name` rule doesn't show in `DESCRIBE`, but it is active: a customer with an empty name `''` is now rejected.
 
 | Task | Syntax |
 |------|--------|
@@ -357,18 +371,18 @@ Two DDL commands remove things, and they are very different:
 | `TRUNCATE TABLE t` | **All** rows | ✅ Yes, but empty | Restarts at 1 |
 | `DROP TABLE t` | The whole table: rows and structure | ❌ No | Gone |
 
-First `TRUNCATE`: add a second student, empty the table, then add a new one.
+First `TRUNCATE`: add a second customer, empty the table, then add a new one.
 
 ```sql
-INSERT INTO students (name, email, enrolled_on)
-VALUES ('Ravi Kumar', 'ravi@example.com', '2026-01-12');
+INSERT INTO customers (name, email, city, registered_on)
+VALUES ('Ravi Kumar', 'ravi@example.com', 'Bangalore', '2024-03-22');
 
-TRUNCATE TABLE students;           -- all rows gone, table still exists
+TRUNCATE TABLE customers;           -- all rows gone, table still exists
 
-INSERT INTO students (name, email, enrolled_on)
-VALUES ('Kiran Rao', 'kiran@example.com', '2026-02-01');
+INSERT INTO customers (name, email, city, registered_on)
+VALUES ('Kiran Rao', 'kiran@example.com', 'Hyderabad', '2024-05-10');
 
-SELECT id, name FROM students;     -- id restarted at 1
+SELECT id, name FROM customers;     -- id restarted at 1
 ```
 
 ```{ .text .output }
@@ -382,13 +396,15 @@ SELECT id, name FROM students;     -- id restarted at 1
 Now `DROP`: the table itself is removed.
 
 ```sql
-DROP TABLE students;
-SELECT * FROM students;
+DROP TABLE customers;
+SELECT * FROM customers;
 ```
 
 ```{ .text .output }
-ERROR 1146 (42S02): Table 'ksr_practice.students' doesn't exist
+ERROR 1146 (42S02): Table 'ksr_practice.customers' doesn't exist
 ```
+
+Your real `customers` table in `ksr_shop` is untouched. This one lived in `ksr_practice`, a different database.
 
 !!! danger "There is no undo"
     `DROP TABLE` and `TRUNCATE` are permanent. In production, databases are backed up regularly, and dangerous commands are run only after double-checking which server you're connected to. Many real outages started with `DROP TABLE` on the wrong database.
@@ -415,78 +431,78 @@ Work in `ksr_practice`.
 
 **Easy**
 
-1. Create a table `courses` with `id` (auto-increment primary key), `title` (required, unique), `duration_weeks` (number) and `fee` (money).
-2. Run `DESCRIBE courses;` and identify the primary key and the columns that allow NULL.
-3. Insert two courses, then try inserting a third with the same title. What error do you get?
+1. The shop gives out discount coupons. Create a table `coupons` with `id` (auto-increment primary key), `code` (required, unique), `discount_percent` (number) and `min_order` (money: the smallest order the coupon works on).
+2. Run `DESCRIBE coupons;` and identify the primary key and the columns that allow NULL.
+3. Insert two coupons, then try inserting a third with the same code. What error do you get?
 
 **Medium**
 
-4. Add a `CHECK` so `duration_weeks` must be between 1 and 52, and a `DEFAULT` of `12` for it. (Hint: `ALTER TABLE ... MODIFY COLUMN`.)
-5. Add a column `level` that can only be `'beginner'`, `'intermediate'` or `'advanced'`, with default `'beginner'`.
-6. Choose data types (with reasons) for: Aadhaar number, product weight in kg, account balance, blog post body, order timestamp, PIN code, is_active flag.
+4. Add a `CHECK` so `discount_percent` must be between 1 and 90, and a `DEFAULT` of `10` for it. (Hint: `ALTER TABLE ... MODIFY COLUMN`.)
+5. Add a column `status` that can only be `'active'`, `'paused'` or `'expired'`, with default `'active'`.
+6. Choose data types (with reasons) for: Aadhaar number, product weight in kg, wallet balance, product review text, order timestamp, PIN code, is_active flag.
 
 **Challenge**
 
-7. Design and create a `bank_accounts` table: account number (exactly 12 characters, primary key), holder name, account type (`savings` or `current`), balance (≥ 0, default 0), opened_on date, and a `created_at` timestamp that defaults to the current time. Insert one valid and three invalid rows, and note each error code.
+7. Design and create a `gift_cards` table: card number (exactly 16 characters, primary key), buyer name, card type (`digital` or `physical`), balance (≥ 0, default 0), issued_on date, and a `created_at` timestamp that defaults to the current time. Insert one valid and three invalid rows, and note each error code.
 
 ??? success "Solutions (click to expand)"
 
     ```{ .sql .no-run }
     -- 1
-    CREATE TABLE courses (
-        id             INT PRIMARY KEY AUTO_INCREMENT,
-        title          VARCHAR(100) NOT NULL UNIQUE,
-        duration_weeks INT,
-        fee            DECIMAL(10, 2)
+    CREATE TABLE coupons (
+        id               INT PRIMARY KEY AUTO_INCREMENT,
+        code             VARCHAR(20) NOT NULL UNIQUE,
+        discount_percent INT,
+        min_order        DECIMAL(10, 2)
     );
 
     -- 2
-    DESCRIBE courses;   -- id is PRI; duration_weeks and fee allow NULL
+    DESCRIBE coupons;   -- id is PRI; discount_percent and min_order allow NULL
 
     -- 3
-    INSERT INTO courses (title, duration_weeks, fee) VALUES ('Full Stack Python', 24, 45000);
-    INSERT INTO courses (title, duration_weeks, fee) VALUES ('Full Stack Java', 24, 45000);
-    INSERT INTO courses (title, duration_weeks, fee) VALUES ('Full Stack Python', 20, 40000);
-    -- ERROR 1062 (23000): Duplicate entry 'Full Stack Python' for key 'courses.title'
+    INSERT INTO coupons (code, discount_percent, min_order) VALUES ('WELCOME10', 10, 499);
+    INSERT INTO coupons (code, discount_percent, min_order) VALUES ('FESTIVE20', 20, 1999);
+    INSERT INTO coupons (code, discount_percent, min_order) VALUES ('WELCOME10', 15, 999);
+    -- ERROR 1062 (23000): Duplicate entry 'WELCOME10' for key 'coupons.code'
 
     -- 4
-    ALTER TABLE courses
-        MODIFY COLUMN duration_weeks INT DEFAULT 12 CHECK (duration_weeks BETWEEN 1 AND 52);
+    ALTER TABLE coupons
+        MODIFY COLUMN discount_percent INT DEFAULT 10 CHECK (discount_percent BETWEEN 1 AND 90);
 
     -- 5
-    ALTER TABLE courses
-        ADD COLUMN level ENUM('beginner', 'intermediate', 'advanced') NOT NULL DEFAULT 'beginner';
+    ALTER TABLE coupons
+        ADD COLUMN status ENUM('active', 'paused', 'expired') NOT NULL DEFAULT 'active';
 
     -- 6
     -- Aadhaar: CHAR(12) (identifier, fixed length; never maths)
     -- weight in kg: DECIMAL(6, 3) (exact, 3 decimals)
-    -- balance: DECIMAL(12, 2) (money must be exact)
-    -- blog body: TEXT (long text)
+    -- wallet balance: DECIMAL(10, 2) (money must be exact)
+    -- review text: TEXT (long text)
     -- order timestamp: DATETIME or TIMESTAMP
     -- PIN code: CHAR(6) (keeps leading zeros)
     -- is_active: BOOLEAN
 
     -- 7
-    CREATE TABLE bank_accounts (
-        account_no   CHAR(12) PRIMARY KEY,
-        holder_name  VARCHAR(100) NOT NULL,
-        account_type ENUM('savings', 'current') NOT NULL,
-        balance      DECIMAL(12, 2) NOT NULL DEFAULT 0 CHECK (balance >= 0),
-        opened_on    DATE NOT NULL,
-        created_at   TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    CREATE TABLE gift_cards (
+        card_no    CHAR(16) PRIMARY KEY,
+        buyer_name VARCHAR(100) NOT NULL,
+        card_type  ENUM('digital', 'physical') NOT NULL,
+        balance    DECIMAL(10, 2) NOT NULL DEFAULT 0 CHECK (balance >= 0),
+        issued_on  DATE NOT NULL,
+        created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
-    INSERT INTO bank_accounts (account_no, holder_name, account_type, opened_on)
-    VALUES ('123456789012', 'Asha Reddy', 'savings', '2026-01-10');            -- OK
-    INSERT INTO bank_accounts (account_no, holder_name, account_type, opened_on)
-    VALUES ('123456789012', 'Ravi', 'savings', '2026-01-11');                  -- ERROR 1062
-    INSERT INTO bank_accounts (account_no, holder_name, account_type, balance, opened_on)
-    VALUES ('999999999999', 'Ravi', 'savings', -10, '2026-01-11');             -- ERROR 3819
-    INSERT INTO bank_accounts (account_no, holder_name, account_type, opened_on)
-    VALUES ('888888888888', 'Ravi', 'fixed', '2026-01-11');                    -- ERROR 1265 Data truncated
+    INSERT INTO gift_cards (card_no, buyer_name, card_type, issued_on)
+    VALUES ('1234567890123456', 'Asha Reddy', 'digital', '2026-01-10');        -- OK
+    INSERT INTO gift_cards (card_no, buyer_name, card_type, issued_on)
+    VALUES ('1234567890123456', 'Ravi', 'digital', '2026-01-11');              -- ERROR 1062
+    INSERT INTO gift_cards (card_no, buyer_name, card_type, balance, issued_on)
+    VALUES ('9999999999999999', 'Ravi', 'digital', -10, '2026-01-11');         -- ERROR 3819
+    INSERT INTO gift_cards (card_no, buyer_name, card_type, issued_on)
+    VALUES ('8888888888888888', 'Ravi', 'voucher', '2026-01-11');              -- ERROR 1265 Data truncated
     ```
 
 !!! note "Mini Assignment"
-    Design the tables for a **training institute**: `trainers`, `courses`, `batches` and `students`. For every column, choose a data type and constraints and write one sentence explaining your choice. Create the tables in `ksr_practice`, insert two rows each, and deliberately trigger the `NOT NULL`, `UNIQUE` and `CHECK` errors. (You'll link these tables with foreign keys in the Database Design lesson.)
+    Grow the shop. Design four new tables for it: `sellers`, `warehouses`, `delivery_partners` and `reviews`. For every column, choose a data type and constraints and write one sentence explaining your choice. Create the tables in `ksr_practice`, insert two rows each, and deliberately trigger the `NOT NULL`, `UNIQUE` and `CHECK` errors. (You'll learn how to link tables with foreign keys in the [Database Design](08-database-design.md) lesson.)
 
 ## Interview Questions
 
