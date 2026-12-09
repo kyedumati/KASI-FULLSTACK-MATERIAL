@@ -16,7 +16,7 @@ description: Filtering rows with comparison and logical operators, IN, BETWEEN, 
     - Sort results with `ORDER BY` and remove duplicates with `DISTINCT`
     - Paginate results with `LIMIT` and `OFFSET`, as every product listing page does
 
-**Prerequisites:** [CRUD Operations](04-crud-operations.md). Reload `ksr_shop.sql` for a fresh copy of the data.
+**Prerequisites:** [CRUD Operations](04-crud-operations.md). Lesson 04 changed the data, so [reload `ksr_shop.sql`](02-mysql-setup.md#loading-the-ksr_shop-database) first. Every output below assumes a fresh copy.
 
 ## Comparison Operators
 
@@ -126,6 +126,29 @@ WHERE city = 'Pune' OR city = 'Chennai';
 | Sneha Patil | Pune    |
 +-------------+---------+
 ```
+
+`NOT` flips a condition: rows that matched are dropped, and rows that didn't match are kept. Customers who are **not** from Hyderabad or Bangalore:
+
+```sql
+SELECT name, city
+FROM customers
+WHERE NOT (city = 'Hyderabad' OR city = 'Bangalore');
+```
+
+```{ .text .output }
++--------------+---------+
+| name         | city    |
++--------------+---------+
+| Meena Iyer   | Chennai |
+| Arjun Singh  | Delhi   |
+| Divya Nair   | Kochi   |
+| Rahul Verma  | Pune    |
+| Sneha Patil  | Pune    |
+| Vikram Joshi | Mumbai  |
++--------------+---------+
+```
+
+The brackets matter: `NOT` applies to everything inside them. You will mostly meet `NOT` joined to another keyword, as in `NOT IN`, `NOT LIKE`, `NOT BETWEEN` and `IS NOT NULL`, all of which appear later in this lesson.
 
 ### Precedence: AND runs before OR
 
@@ -294,20 +317,26 @@ SELECT name FROM products WHERE name LIKE '%sh%';
 
 Matching is **case-insensitive** by default in MySQL, so `'%sh%'` found "**Sh**oes" and "T-**Sh**irt" (capital S) and also "Cra**sh**". `%sh%` matches those letters anywhere, not whole words.
 
-Emails from a specific domain:
+Put `%` only at the front for "ends with". Products whose name ends with `s`:
 
 ```sql
-SELECT name, email FROM customers WHERE email LIKE '%@example.com' AND name LIKE '%a';
+SELECT name FROM products WHERE name LIKE '%s';
 ```
 
 ```{ .text .output }
-+--------------+-------------------+
-| name         | email             |
-+--------------+-------------------+
-| Rahul Verma  | rahul@example.com |
-| Priya Sharma | priya@example.com |
-+--------------+-------------------+
++---------------+
+| name          |
++---------------+
+| Running Shoes |
+| Atomic Habits |
++---------------+
 ```
+
+| Pattern | Meaning |
+|---------|---------|
+| `'R%'` | Starts with R |
+| `'%s'` | Ends with s |
+| `'%sh%'` | Contains sh |
 
 Exactly five letters: five underscores.
 
@@ -365,9 +394,12 @@ SELECT COUNT(*) AS with_phone FROM customers WHERE phone IS NOT NULL;
     Empty set (0.00 sec)
     ```
 
-    No rows, and no error! Comparing anything with `NULL` using `=`, `<>`, `>` gives **unknown**, not true, so the row is never kept. Always use `IS NULL` / `IS NOT NULL`.
+    No rows, and no error! (MySQL Workbench shows an empty result grid instead of the `Empty set` message.) Comparing anything with `NULL` using `=`, `<>`, `>` gives **unknown**, not true, so the row is never kept. Always use `IS NULL` / `IS NOT NULL`.
 
 The same trap hides in "not equal" filters. *"Products whose brand is not Puma"*:
+
+!!! question "Predict first"
+    There are 15 products and 2 of them are Puma. How many rows will this query return? Decide on a number, then run it and count.
 
 ```sql
 SELECT name, brand FROM products WHERE brand <> 'Puma';
@@ -392,11 +424,24 @@ SELECT name, brand FROM products WHERE brand <> 'Puma';
 +---------------------+--------------------+
 ```
 
-Count the rows: the USB-C Cable (brand `NULL`) is **missing**, because `NULL <> 'Puma'` is unknown, not true. To include it:
+Only **12** rows, not 13. The USB-C Cable (brand `NULL`) is **missing**, because `NULL <> 'Puma'` is unknown, not true. To include it:
 
 ```{ .sql .no-run }
 SELECT name, brand FROM products WHERE brand <> 'Puma' OR brand IS NULL;
 ```
+
+!!! question "Quick check: NULL"
+    There are 10 customers. One has the phone `9876500001` and three have no phone (`NULL`). Without running them, how many rows does each query return?
+
+    1. `SELECT name FROM customers WHERE phone <> '9876500001';`
+    2. `SELECT name FROM customers WHERE phone = NULL OR city = 'Pune';`
+
+??? success "Answers (click to expand)"
+
+    1. **6**, not 9. The three `NULL` phones give unknown, so those customers are left out.
+    2. **2**. `phone = NULL` never matches, so only the two Pune customers (Rahul Verma and Sneha Patil) come back.
+
+    Run both queries to confirm.
 
 ## Sorting with ORDER BY
 
@@ -435,7 +480,7 @@ Sort by **several columns**: by department, then by salary (highest first) withi
 ```sql
 SELECT name, department, salary
 FROM employees
-ORDER BY department ASC, salary DESC;
+ORDER BY department ASC, salary DESC, name ASC;
 ```
 
 ```{ .text .output }
@@ -444,8 +489,8 @@ ORDER BY department ASC, salary DESC;
 +----------------+-------------+-----------+
 | Suresh Babu    | Engineering | 180000.00 |
 | Farhan Ali     | Engineering | 120000.00 |
-| Pooja Hegde    | Engineering |  85000.00 |
 | Nikhil Jain    | Engineering |  85000.00 |
+| Pooja Hegde    | Engineering |  85000.00 |
 | Lakshmi Menon  | Management  | 250000.00 |
 | Anita Desai    | Sales       | 150000.00 |
 | Ritu Kapoor    | Sales       |  60000.00 |
@@ -454,6 +499,8 @@ ORDER BY department ASC, salary DESC;
 | Imran Shaikh   | Support     |  40000.00 |
 +----------------+-------------+-----------+
 ```
+
+Nikhil and Pooja are in the same department and earn the same salary. That is a **tie**, and without a third sort key MySQL may return the two in either order. `name ASC` settles it, so the result is the same every time.
 
 You can sort by an alias or a calculation:
 
@@ -475,7 +522,24 @@ LIMIT 3;
 +--------------------+----------+-------+-------------+
 ```
 
-`NULL` values sort **first** in ascending order and last in descending order in MySQL.
+`NULL` values sort **first** in ascending order and last in descending order in MySQL. The USB-C Cable has no brand, so it comes before Apple:
+
+```sql
+SELECT name, brand
+FROM products
+ORDER BY brand
+LIMIT 3;
+```
+
+```{ .text .output }
++---------------+-------+
+| name          | brand |
++---------------+-------+
+| USB-C Cable   | NULL  |
+| iPhone 15     | Apple |
+| Mixer Grinder | Bajaj |
++---------------+-------+
+```
 
 ## DISTINCT: Unique Values
 
@@ -506,7 +570,7 @@ ORDER BY city;
 ```sql
 SELECT DISTINCT department, job_title
 FROM employees
-ORDER BY department;
+ORDER BY department, job_title;
 ```
 
 ```{ .text .output }
@@ -587,11 +651,14 @@ OFFSET = (page_number - 1) × page_size
 
 MySQL also accepts the short form `LIMIT offset, count`: `LIMIT 5, 5` is page 2.
 
+!!! info "MySQL Workbench adds its own limit"
+    By default Workbench shows at most 1,000 rows for any `SELECT` that has no `LIMIT` of its own (the **Limit to 1000 rows** dropdown above the editor). Our tables are small, so you won't notice it here. On a big table, remember that the grid may not be showing every row.
+
 !!! tip "Always ORDER BY when paginating"
     Without a stable `ORDER BY`, the database may return rows in a different order on each request, so users see duplicates or miss items between pages. Include a unique column (like `id`) as the last sort key to break ties.
 
 !!! realworld "In Real Projects"
-    Amazon's "Sort by: Price low to high" with page numbers is exactly `ORDER BY price LIMIT 24 OFFSET (page-1)*24`. Your FastAPI and Spring Boot APIs will accept `?page=2&size=10` and turn it into `LIMIT 10 OFFSET 10`. For very deep pages (page 5,000), large sites switch to **keyset pagination**: `WHERE id > last_seen_id ORDER BY id LIMIT 10`, which stays fast at any depth.
+    Amazon's "Sort by: Price low to high" with page numbers works like `ORDER BY price LIMIT 24 OFFSET (page-1)*24`. Your FastAPI and Spring Boot APIs will accept `?page=2&size=10` and turn it into `LIMIT 10 OFFSET 10`. For very deep pages (page 5,000), large sites switch to **keyset pagination**: `WHERE id > last_seen_id ORDER BY id LIMIT 10`, which stays fast at any depth.
 
 ## The Order of a SELECT Statement
 
@@ -702,6 +769,6 @@ Use a fresh `ksr_shop`.
     No. Logically, `WHERE` is evaluated before `SELECT`, so aliases defined in `SELECT` don't exist yet. They can be used in `ORDER BY` (and in MySQL's `HAVING`). Repeat the expression, or wrap the query in a subquery or CTE.
 
 !!! interview "Scenario: a report of 'customers not from Pune' is missing some customers. What's a likely cause?"
-    Customers whose city is NULL. `city <> 'Pune'` evaluates to UNKNOWN for NULL cities, so they're excluded. Use `WHERE city <> 'Pune' OR city IS NULL`, or `WHERE NOT (city <=> 'Pune')` with MySQL's NULL-safe equality operator.
+    Customers whose city is NULL. `city <> 'Pune'` evaluates to UNKNOWN for NULL cities, so they're excluded. Use `WHERE city <> 'Pune' OR city IS NULL`, or `WHERE NOT (city <=> 'Pune')`. `<=>` is MySQL's NULL-safe equality operator: it works like `=`, but when a value is NULL it answers true or false instead of unknown.
 
 **Next lesson:** [Aggregations & GROUP BY](06-aggregations-group-by.md), turning rows into totals, averages and reports.
