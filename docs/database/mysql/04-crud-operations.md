@@ -529,29 +529,6 @@ ERROR 1146 (42S02): Table 'ksr_shop.demo_notes' doesn't exist
 
 The last row of the comparison, "Can be rolled back?", needs transactions, so it has to wait. [Transactions, Indexes & Users](12-transactions-indexes-users.md) explains why a `DELETE` can be undone and a `TRUNCATE` cannot.
 
-## Going Further: Upsert (Insert or Update)
-
-*This section is optional. If this is your first time through the lesson, skip to [Common Mistakes](#common-mistakes) and come back later.*
-
-A common need: *"insert this row, but if it already exists, update it instead"*. MySQL does this with `ON DUPLICATE KEY UPDATE`, which kicks in when an insert would break a `PRIMARY KEY` or `UNIQUE` constraint:
-
-```sql
-INSERT INTO customers (name, email, city, phone, joined_on)
-VALUES ('Ravi Kumar', 'ravi@example.com', 'Hyderabad', '9876500002', '2024-03-22') AS new
-ON DUPLICATE KEY UPDATE city = new.city;
-
-SELECT id, name, email, city FROM customers WHERE email = 'ravi@example.com';
-```
-
-```{ .text .output }
-+----+------------+------------------+-----------+
-| id | name       | email            | city      |
-+----+------------+------------------+-----------+
-|  2 | Ravi Kumar | ravi@example.com | Hyderabad |
-+----+------------+------------------+-----------+
-```
-
-Ravi's email already existed, so instead of failing with a duplicate error, MySQL updated his city. `AS new` names the row we tried to insert, so `new.city` means "the city from that row". (Older tutorials write `VALUES(city)`, which still works but is deprecated in MySQL 8.)
 
 ## Common Mistakes
 
