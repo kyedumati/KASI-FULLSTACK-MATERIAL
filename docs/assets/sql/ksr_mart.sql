@@ -1,12 +1,12 @@
 -- =====================================================================
---  Kasi Yedumati · Full Stack Material · ksr_shop practice database (MySQL 8+)
+--  Kasi Yedumati · Full Stack Material · ksr_mart practice database (MySQL 8+)
 --  Used in every lesson of the MySQL module.
---  Safe to re-run: it drops and recreates the ksr_shop database.
+--  Safe to re-run: it drops and recreates the ksr_mart database.
 -- =====================================================================
 
-DROP DATABASE IF EXISTS ksr_shop;
-CREATE DATABASE ksr_shop;
-USE ksr_shop;
+DROP DATABASE IF EXISTS ksr_mart;
+CREATE DATABASE ksr_mart;
+USE ksr_mart;
 
 -- ---------------------------------------------------------------------
 -- categories: product groups (Toys has no products, for LEFT JOIN demos)
