@@ -14,9 +14,9 @@ Everything a full stack developer needs to know about relational databases, from
     - Query MySQL from Python safely, without SQL injection
 
 !!! tip "Practice database"
-    Every lesson uses the same **ksr_shop** online-store database: categories, products, customers, orders, order items and employees.
+    Every lesson uses the same **ksr_mart** online-store database: categories, products, customers, orders, order items and employees.
 
-    [:material-download: Download ksr_shop.sql](../assets/sql/ksr_shop.sql){ .md-button .md-button--primary download }
+    [:material-download: Download ksr_mart.sql](../assets/sql/ksr_mart.sql){ .md-button .md-button--primary download }
 
     All outputs in these lessons were produced by running the queries on MySQL 8.4 against this exact data.
 

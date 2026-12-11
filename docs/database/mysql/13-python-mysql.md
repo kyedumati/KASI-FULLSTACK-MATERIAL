@@ -28,7 +28,7 @@ Your Python program can't speak to MySQL directly. It uses a **driver**: a libra
 ```mermaid
 flowchart LR
   P["Python code"] -->|"cursor.execute(sql, params)"| D["mysql-connector<br/>(driver)"]
-  D -->|"network, port 3306"| M[("MySQL server<br/>ksr_shop")]
+  D -->|"network, port 3306"| M[("MySQL server<br/>ksr_mart")]
   M -->|"rows"| D
   D -->|"tuples / dicts"| P
 ```
@@ -56,7 +56,7 @@ Never hard-code passwords. Read connection settings from **environment variables
 === "macOS / Linux"
 
     ```bash
-    export DB_HOST=localhost DB_PORT=3306 DB_USER=root DB_PASSWORD='your-password' DB_NAME=ksr_shop
+    export DB_HOST=localhost DB_PORT=3306 DB_USER=root DB_PASSWORD='your-password' DB_NAME=ksr_mart
     ```
 
 === "Windows (Command Prompt)"
@@ -73,13 +73,13 @@ import mysql.connector
 
 
 def get_connection():
-    """Open a new connection to the ksr_shop database."""
+    """Open a new connection to the ksr_mart database."""
     return mysql.connector.connect(
         host=os.environ.get("DB_HOST", "localhost"),
         port=int(os.environ.get("DB_PORT", 3306)),
         user=os.environ.get("DB_USER", "root"),
         password=os.environ.get("DB_PASSWORD", ""),
-        database=os.environ.get("DB_NAME", "ksr_shop"),
+        database=os.environ.get("DB_NAME", "ksr_mart"),
     )
 ```
 
@@ -423,7 +423,7 @@ print(place_order(customer_id=999, product_id=7, quantity=1))   # customer doesn
 ```{ .text .output }
 Order 13 placed: 2 x Running Shoes
 Order failed, nothing was saved: Not enough stock for product 10
-Order failed, nothing was saved: 1452 (23000): Cannot add or update a child row: a foreign key constraint fails (`ksr_shop`.`orders`, CONSTRAINT `orders_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`))
+Order failed, nothing was saved: 1452 (23000): Cannot add or update a child row: a foreign key constraint fails (`ksr_mart`.`orders`, CONSTRAINT `orders_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`))
 ```
 
 The third call inserted nothing: the foreign key rejected customer 999 and the rollback undid the whole transaction, so stock wasn't reduced either.
@@ -500,7 +500,7 @@ Notice how the `%` wildcards go **into the parameter value** (`f"%{text}%"`), no
 
 ## Practice Exercises
 
-Use a fresh `ksr_shop` and the `db.py` module from this lesson.
+Use a fresh `ksr_mart` and the `db.py` module from this lesson.
 
 **Easy**
 

@@ -17,10 +17,10 @@ description: Create, read, update and delete rows with INSERT, SELECT, UPDATE an
     - Explain the difference between `DELETE`, `TRUNCATE` and `DROP`
     - Avoid the most dangerous mistake in SQL: forgetting `WHERE`
 
-**Prerequisites:** [Creating Tables & Data Types](03-creating-tables.md). Make sure the [ksr_shop database](02-mysql-setup.md#loading-the-ksr_shop-database) is loaded and run `USE ksr_shop;`.
+**Prerequisites:** [Creating Tables & Data Types](03-creating-tables.md). Make sure the [ksr_mart database](02-mysql-setup.md#loading-the-ksr_mart-database) is loaded and run `USE ksr_mart;`.
 
 !!! info "Start from a fresh copy"
-    This lesson **changes** the data in `ksr_shop`, and every output below assumes you started from a fresh copy. If you are repeating the lesson, or your results don't match, [reload `ksr_shop.sql`](02-mysql-setup.md#loading-the-ksr_shop-database) and start again from the top. Reloading takes a few seconds and you can do it as often as you like.
+    This lesson **changes** the data in `ksr_mart`, and every output below assumes you started from a fresh copy. If you are repeating the lesson, or your results don't match, [reload `ksr_mart.sql`](02-mysql-setup.md#loading-the-ksr_mart-database) and start again from the top. Reloading takes a few seconds and you can do it as often as you like.
 
 ## What is CRUD?
 
@@ -400,7 +400,7 @@ DELETE FROM categories WHERE name = 'Beauty';
 ```
 
 ```{ .text .output }
-ERROR 1451 (23000): Cannot delete or update a parent row: a foreign key constraint fails (`ksr_shop`.`products`, CONSTRAINT `products_ibfk_1` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`))
+ERROR 1451 (23000): Cannot delete or update a parent row: a foreign key constraint fails (`ksr_mart`.`products`, CONSTRAINT `products_ibfk_1` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`))
 ```
 
 This is a **foreign key** protecting your data. The category is the **parent** row, and the products that point to it through `category_id` are its **child** rows. You can't delete a parent while children still reference it. Delete or reassign the children first:
@@ -428,7 +428,7 @@ SELECT * FROM categories;
 !!! info "Why is this list in alphabetical order, not by id?"
     Without `ORDER BY`, **MySQL doesn't guarantee any order**. Here it happened to read the rows through the `UNIQUE` index on `name`, so they came back alphabetically. Never rely on the "natural" order of rows. When order matters, always say so with `ORDER BY`, as you'll learn in the next lesson.
 
-Some relationships are set up to delete children automatically with `ON DELETE CASCADE`. In ksr_shop, deleting an **order** also deletes its **order_items**. (`COUNT(*)` counts the rows that match; you'll learn it properly in [Aggregations](06-aggregations-group-by.md).)
+Some relationships are set up to delete children automatically with `ON DELETE CASCADE`. In ksr_mart, deleting an **order** also deletes its **order_items**. (`COUNT(*)` counts the rows that match; you'll learn it properly in [Aggregations](06-aggregations-group-by.md).)
 
 ```sql
 SELECT COUNT(*) AS items_before FROM order_items WHERE order_id = 12;
@@ -524,7 +524,7 @@ SELECT * FROM demo_notes;
 ```
 
 ```{ .text .output }
-ERROR 1146 (42S02): Table 'ksr_shop.demo_notes' doesn't exist
+ERROR 1146 (42S02): Table 'ksr_mart.demo_notes' doesn't exist
 ```
 
 The last row of the comparison, "Can be rolled back?", needs transactions, so it has to wait. [Transactions, Indexes & Users](12-transactions-indexes-users.md) explains why a `DELETE` can be undone and a `TRUNCATE` cannot.
@@ -547,7 +547,7 @@ The last row of the comparison, "Can be rolled back?", needs transactions, so it
 
 ## Practice Exercises
 
-Use `ksr_shop`. Reset it any time by re-running `ksr_shop.sql`.
+Use `ksr_mart`. Reset it any time by re-running `ksr_mart.sql`.
 
 **Easy**
 

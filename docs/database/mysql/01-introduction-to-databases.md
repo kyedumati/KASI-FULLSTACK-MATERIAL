@@ -101,7 +101,7 @@ flowchart LR
 
 A **relational database** stores data in **tables**, like well-designed spreadsheets with strict rules. Each table holds one kind of thing.
 
-Here is the `customers` table from **ksr_shop**, the practice database you'll use throughout this module:
+Here is the `customers` table from **ksr_mart**, the practice database you'll use throughout this module:
 
 | id | name | email | city | phone | joined_on |
 |----|------|-------|------|-------|-----------|
@@ -180,7 +180,7 @@ In this course, MySQL is the **data layer** of every application you build:
 ```mermaid
 flowchart LR
   R["React frontend<br/>(browser)"] -->|"HTTP + JSON"| B["Backend API<br/>FastAPI / Django<br/>Spring Boot"]
-  B -->|"SQL"| M[("MySQL<br/>ksr_shop")]
+  B -->|"SQL"| M[("MySQL<br/>ksr_mart")]
   M -->|"rows"| B
   B -->|"JSON"| R
 ```
@@ -301,4 +301,4 @@ Don't worry about understanding it yet. It combines three tables, and by [lesson
 !!! interview "Scenario: a startup stores orders in Google Sheets and now has 50,000 orders a month with frequent data mistakes. What would you recommend?"
     Move to a relational database like MySQL: design tables for customers, products, orders and order items with primary and foreign keys and constraints (NOT NULL, UNIQUE, CHECK) to stop bad data; use transactions for order placement; add indexes for common searches; and put a backend API in front of it instead of letting staff edit raw data. (Constraints are covered in lesson 03, transactions and indexes in lesson 12.)
 
-**Next lesson:** [MySQL Setup & First Database](02-mysql-setup.md), installing MySQL and loading the `ksr_shop` practice database.
+**Next lesson:** [MySQL Setup & First Database](02-mysql-setup.md), installing MySQL and loading the `ksr_mart` practice database.

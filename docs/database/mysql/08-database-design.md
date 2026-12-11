@@ -281,7 +281,7 @@ INSERT INTO enrollments (student_id, course_id, enrolled_on) VALUES (1, 1, '2026
 ERROR 1062 (23000): Duplicate entry '1-1' for key 'enrollments.PRIMARY'
 ```
 
-The junction table can also carry data **about the relationship** itself: enrolment date, fee paid, grade. In ksr_shop, `order_items` is a junction table between `orders` and `products` that carries `quantity` and `unit_price`.
+The junction table can also carry data **about the relationship** itself: enrolment date, fee paid, grade. In ksr_mart, `order_items` is a junction table between `orders` and `products` that carries `quantity` and `unit_price`.
 
 | Relationship | Example | How to implement |
 |--------------|---------|------------------|
@@ -335,7 +335,7 @@ Start with this unnormalised order data:
 
 **customers**: `(customer_id, name, city)` · **orders**: `(order_id, customer_id, order_date)` · **order_items**: `(order_id, product_id, quantity)` · **products**: `(product_id, name, price)`
 
-That's exactly the ksr_shop design.
+That's exactly the ksr_mart design.
 
 !!! tip "Memory trick"
     Every non-key column must depend on **the key** (1NF), **the whole key** (2NF), and **nothing but the key** (3NF).

@@ -272,7 +272,7 @@ LIMIT 5;
     ```
 
     ```{ .text .output }
-    ERROR 1055 (42000): Expression #2 of SELECT list is not in GROUP BY clause and contains nonaggregated column 'ksr_shop.employees.name' which is not functionally dependent on columns in GROUP BY clause; this is incompatible with sql_mode=only_full_group_by
+    ERROR 1055 (42000): Expression #2 of SELECT list is not in GROUP BY clause and contains nonaggregated column 'ksr_mart.employees.name' which is not functionally dependent on columns in GROUP BY clause; this is incompatible with sql_mode=only_full_group_by
     ```
 
     Each department is **one** result row, but has several names. MySQL can't know which `name` to show, so it refuses. **Rule:** every column in `SELECT` must either be in `GROUP BY` or be inside an aggregate function. (To get "the highest-paid person per department", you'll use window functions in [lesson 11](11-window-functions.md).)
@@ -412,7 +412,7 @@ GROUP BY department WITH ROLLUP;
 
 ## Practice Exercises
 
-Use a fresh `ksr_shop`.
+Use a fresh `ksr_mart`.
 
 **Easy**
 

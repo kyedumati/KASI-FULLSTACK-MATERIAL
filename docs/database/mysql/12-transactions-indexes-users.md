@@ -16,7 +16,7 @@ description: ACID transactions with START TRANSACTION, COMMIT, ROLLBACK and SAVE
     - Speed up queries with indexes and check them with `EXPLAIN`
     - Create users and control access with `GRANT` and `REVOKE`
 
-**Prerequisites:** [CRUD Operations](04-crud-operations.md) and [Joins](09-joins.md). Use a fresh `ksr_shop`.
+**Prerequisites:** [CRUD Operations](04-crud-operations.md) and [Joins](09-joins.md). Use a fresh `ksr_mart`.
 
 ## Why Transactions?
 
@@ -261,7 +261,7 @@ Primary keys, `UNIQUE` columns and foreign key columns are indexed automatically
 ```sql
 SELECT INDEX_NAME, COLUMN_NAME, NON_UNIQUE
 FROM information_schema.STATISTICS
-WHERE TABLE_SCHEMA = 'ksr_shop' AND TABLE_NAME = 'orders'
+WHERE TABLE_SCHEMA = 'ksr_mart' AND TABLE_NAME = 'orders'
 ORDER BY INDEX_NAME;
 ```
 
@@ -325,7 +325,7 @@ Every application and person should get **only the permissions they need**. This
 ```sql
 CREATE USER IF NOT EXISTS 'report_user'@'localhost' IDENTIFIED BY 'R3port#2026';
 
-GRANT SELECT ON ksr_shop.* TO 'report_user'@'localhost';
+GRANT SELECT ON ksr_mart.* TO 'report_user'@'localhost';
 
 SHOW GRANTS FOR 'report_user'@'localhost';
 ```
@@ -335,15 +335,15 @@ SHOW GRANTS FOR 'report_user'@'localhost';
 | Grants for report_user@localhost                          |
 +-----------------------------------------------------------+
 | GRANT USAGE ON *.* TO `report_user`@`localhost`           |
-| GRANT SELECT ON `ksr_shop`.* TO `report_user`@`localhost` |
+| GRANT SELECT ON `ksr_mart`.* TO `report_user`@`localhost` |
 +-----------------------------------------------------------+
 ```
 
-`report_user` can read every table in ksr_shop but can't change anything. Grant more specific permissions as needed, down to individual tables:
+`report_user` can read every table in ksr_mart but can't change anything. Grant more specific permissions as needed, down to individual tables:
 
 ```sql
-GRANT INSERT, UPDATE ON ksr_shop.orders TO 'report_user'@'localhost';
-REVOKE UPDATE ON ksr_shop.orders FROM 'report_user'@'localhost';
+GRANT INSERT, UPDATE ON ksr_mart.orders TO 'report_user'@'localhost';
+REVOKE UPDATE ON ksr_mart.orders FROM 'report_user'@'localhost';
 
 SHOW GRANTS FOR 'report_user'@'localhost';
 
@@ -355,8 +355,8 @@ DROP USER 'report_user'@'localhost';
 | Grants for report_user@localhost                                 |
 +------------------------------------------------------------------+
 | GRANT USAGE ON *.* TO `report_user`@`localhost`                  |
-| GRANT SELECT ON `ksr_shop`.* TO `report_user`@`localhost`        |
-| GRANT INSERT ON `ksr_shop`.`orders` TO `report_user`@`localhost` |
+| GRANT SELECT ON `ksr_mart`.* TO `report_user`@`localhost`        |
+| GRANT INSERT ON `ksr_mart`.`orders` TO `report_user`@`localhost` |
 +------------------------------------------------------------------+
 ```
 
@@ -393,7 +393,7 @@ DROP USER 'report_user'@'localhost';
 
 ## Practice Exercises
 
-Use a fresh `ksr_shop` (and create the `accounts` table from this lesson).
+Use a fresh `ksr_mart` (and create the `accounts` table from this lesson).
 
 **Easy**
 
@@ -447,8 +447,8 @@ Use a fresh `ksr_shop` (and create the `accounts` table from this lesson).
 
     -- 6
     CREATE USER 'support_app'@'localhost' IDENTIFIED BY 'Supp0rt#2026';
-    GRANT SELECT ON ksr_shop.customers TO 'support_app'@'localhost';
-    GRANT SELECT, UPDATE ON ksr_shop.orders TO 'support_app'@'localhost';
+    GRANT SELECT ON ksr_mart.customers TO 'support_app'@'localhost';
+    GRANT SELECT, UPDATE ON ksr_mart.orders TO 'support_app'@'localhost';
     SHOW GRANTS FOR 'support_app'@'localhost';
 
     -- 7
@@ -464,7 +464,7 @@ Use a fresh `ksr_shop` (and create the `accounts` table from this lesson).
     ```
 
 !!! note "Mini Assignment"
-    Load ksr_shop and write down the 5 queries you think an e-commerce site runs most often (e.g. product search by category, a customer's order history, order details). Run `EXPLAIN FORMAT=TREE` on each, add indexes where you see a table scan on a filter or join column, and record the before/after plans in a short report. Finally, create two database users for the project, `shop_app` and `shop_reports`, with appropriate permissions.
+    Load ksr_mart and write down the 5 queries you think an e-commerce site runs most often (e.g. product search by category, a customer's order history, order details). Run `EXPLAIN FORMAT=TREE` on each, add indexes where you see a table scan on a filter or join column, and record the before/after plans in a short report. Finally, create two database users for the project, `shop_app` and `shop_reports`, with appropriate permissions.
 
 ## Interview Questions
 

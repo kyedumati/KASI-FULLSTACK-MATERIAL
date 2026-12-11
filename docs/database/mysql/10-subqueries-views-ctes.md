@@ -16,7 +16,7 @@ description: Subqueries in WHERE, SELECT and FROM; correlated subqueries; EXISTS
     - Save reusable queries as **views**
     - Break complex queries into readable steps with **CTEs**, including recursive CTEs for hierarchies
 
-**Prerequisites:** [Joins](09-joins.md). Use a fresh `ksr_shop`.
+**Prerequisites:** [Joins](09-joins.md). Use a fresh `ksr_mart`.
 
 ## What is a Subquery?
 
@@ -556,7 +556,7 @@ ORDER BY m.month_start;
 
 ## Practice Exercises
 
-Use a fresh `ksr_shop`.
+Use a fresh `ksr_mart`.
 
 **Easy**
 
@@ -642,7 +642,7 @@ Use a fresh `ksr_shop`.
     ```
 
 !!! note "Mini Assignment"
-    Create three **reporting views** for the ksr_shop management team: `v_daily_sales` (date, orders, units, revenue for non-cancelled orders), `v_product_performance` (product, category, units sold, revenue, never-sold flag) and `v_customer_overview` (customer, city, orders, total spent, last order date, days since last order as of `'2025-10-31'`). Then write three questions a manager might ask and answer each with a simple query on your views.
+    Create three **reporting views** for the ksr_mart management team: `v_daily_sales` (date, orders, units, revenue for non-cancelled orders), `v_product_performance` (product, category, units sold, revenue, never-sold flag) and `v_customer_overview` (customer, city, orders, total spent, last order date, days since last order as of `'2025-10-31'`). Then write three questions a manager might ask and answer each with a simple query on your views.
 
 ## Interview Questions
 

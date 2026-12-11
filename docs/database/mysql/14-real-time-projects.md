@@ -16,7 +16,7 @@ description: Four end-to-end MySQL projects — HR portal, food delivery, hospit
     3. Write SQL for each business question **before** opening the solution.
     4. Compare your output with the expected output, and then try the extension tasks.
 
-    Every project uses its own database, so they don't interfere with `ksr_shop`.
+    Every project uses its own database, so they don't interfere with `ksr_mart`.
 
 **Prerequisites:** the whole MySQL module, especially [Database Design](08-database-design.md), [Joins](09-joins.md) and [Window Functions](11-window-functions.md).
 

@@ -59,7 +59,7 @@ CREATE TABLE table_name (
 );
 ```
 
-Let's build the `customers` table of an online shop. You have already queried this table in `ksr_shop`; now you create it yourself in `ksr_practice`. It has one extra column, `wallet_balance`, for the money a customer keeps in their shop wallet.
+Let's build the `customers` table of an online shop. You have already queried this table in `ksr_mart`; now you create it yourself in `ksr_practice`. It has one extra column, `wallet_balance`, for the money a customer keeps in their shop wallet.
 
 ```sql
 CREATE TABLE customers (
@@ -198,7 +198,7 @@ created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
     2. `VARCHAR(15)`: it's an identifier, and it doesn't fit in `INT`.
     3. `ENUM('pending', 'shipped', 'delivered', 'cancelled')`: one value from a fixed list.
 
-    These are the types `ksr_shop` uses for `products.price`, `customers.phone` and `orders.status`.
+    These are the types `ksr_mart` uses for `products.price`, `customers.phone` and `orders.status`.
 
 ## Constraints
 
@@ -404,7 +404,7 @@ SELECT * FROM customers;
 ERROR 1146 (42S02): Table 'ksr_practice.customers' doesn't exist
 ```
 
-Your real `customers` table in `ksr_shop` is untouched. This one lived in `ksr_practice`, a different database.
+Your real `customers` table in `ksr_mart` is untouched. This one lived in `ksr_practice`, a different database.
 
 !!! danger "There is no undo"
     `DROP TABLE` and `TRUNCATE` are permanent. In production, databases are backed up regularly, and dangerous commands are run only after double-checking which server you're connected to. Many real outages started with `DROP TABLE` on the wrong database.

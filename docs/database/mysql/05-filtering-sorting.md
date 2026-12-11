@@ -16,7 +16,7 @@ description: Filtering rows with comparison and logical operators, IN, BETWEEN, 
     - Sort results with `ORDER BY` and remove duplicates with `DISTINCT`
     - Paginate results with `LIMIT` and `OFFSET`, as every product listing page does
 
-**Prerequisites:** [CRUD Operations](04-crud-operations.md). Lesson 04 changed the data, so [reload `ksr_shop.sql`](02-mysql-setup.md#loading-the-ksr_shop-database) first. Every output below assumes a fresh copy.
+**Prerequisites:** [CRUD Operations](04-crud-operations.md). Lesson 04 changed the data, so [reload `ksr_mart.sql`](02-mysql-setup.md#loading-the-ksr_mart-database) first. Every output below assumes a fresh copy.
 
 ## Comparison Operators
 
@@ -696,7 +696,7 @@ That's why you can `ORDER BY` an alias defined in `SELECT`, but you **can't** us
 
 ## Practice Exercises
 
-Use a fresh `ksr_shop`.
+Use a fresh `ksr_mart`.
 
 **Easy**
 

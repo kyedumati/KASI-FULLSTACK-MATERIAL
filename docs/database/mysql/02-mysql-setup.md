@@ -2,7 +2,7 @@
 lesson: true
 category: MySQL
 short: Setup
-description: Install MySQL 8.4 and MySQL Workbench on Windows or macOS, connect from the terminal and Workbench, load the ksr_shop practice database and learn the essential commands.
+description: Install MySQL 8.4 and MySQL Workbench on Windows or macOS, connect from the terminal and Workbench, load the ksr_mart practice database and learn the essential commands.
 ---
 
 # MySQL Setup & First Database
@@ -12,7 +12,7 @@ description: Install MySQL 8.4 and MySQL Workbench on Windows or macOS, connect 
 
     - Install MySQL Server 8.4 and MySQL Workbench on Windows or macOS
     - Connect to MySQL from the terminal and from Workbench
-    - Load the `ksr_shop` practice database used in every lesson
+    - Load the `ksr_mart` practice database used in every lesson
     - Use essential commands: `SHOW DATABASES`, `USE`, `SHOW TABLES`, `DESCRIBE`
     - Fix the most common installation and connection problems
 
@@ -95,7 +95,7 @@ This module uses **MySQL 8.4 LTS** (the long-term support version). Install 8.4,
 
     Connect with `docker exec -it ksr-mysql mysql -uroot -p`, or point Workbench at `127.0.0.1:3306`.
 
-    Your data lives inside the container. `docker stop` and `docker start` keep it, but `docker rm ksr-mysql` deletes it. That is fine for practice, because you can reload `ksr_shop` at any time.
+    Your data lives inside the container. `docker stop` and `docker start` keep it, but `docker rm ksr-mysql` deletes it. That is fine for practice, because you can reload `ksr_mart` at any time.
 
 ### Check that it worked
 
@@ -143,17 +143,17 @@ Type `exit` (or `\q`) to leave.
     - ++ctrl+shift+enter++ (++cmd+shift+enter++) runs everything in the tab
 4. Results appear in a grid below the editor; the **Schemas** panel on the left lists databases and tables.
 
-## Loading the ksr_shop Database
+## Loading the ksr_mart Database
 
-Every lesson in this module uses the same practice database, **ksr_shop**: a small online store with categories, products, customers, orders, order items and employees.
+Every lesson in this module uses the same practice database, **ksr_mart**: a small online store with categories, products, customers, orders, order items and employees.
 
-[:material-download: Download ksr_shop.sql](../../assets/sql/ksr_shop.sql){ .md-button .md-button--primary download }
+[:material-download: Download ksr_mart.sql](../../assets/sql/ksr_mart.sql){ .md-button .md-button--primary download }
 
 === "Workbench"
 
-    1. **File → Open SQL Script…** and choose `ksr_shop.sql`.
+    1. **File → Open SQL Script…** and choose `ksr_mart.sql`.
     2. Click the ⚡ (**Execute all**) button.
-    3. Right-click the **Schemas** panel → **Refresh All**. `ksr_shop` appears.
+    3. Right-click the **Schemas** panel → **Refresh All**. `ksr_mart` appears.
 
 === "CLI (any terminal)"
 
@@ -174,24 +174,24 @@ Every lesson in this module uses the same practice database, **ksr_shop**: a sma
     3. At the `mysql>` prompt, run the script:
 
         ```{ .sql .no-run }
-        SOURCE ksr_shop.sql;
+        SOURCE ksr_mart.sql;
         ```
 
     You'll see many lines of `Query OK`. That is every statement in the script running.
 
     !!! warning "The one-line shortcut fails in PowerShell"
-        You will see `mysql -u root -p < ksr_shop.sql` in many tutorials. It works in Command Prompt and on macOS, but **PowerShell does not support `<`** and shows an error. `SOURCE` works everywhere, so use that.
+        You will see `mysql -u root -p < ksr_mart.sql` in many tutorials. It works in Command Prompt and on macOS, but **PowerShell does not support `<`** and shows an error. `SOURCE` works everywhere, so use that.
 
 === "Docker"
 
     Copy the file into the container, then run it there:
 
     ```bash
-    docker cp ksr_shop.sql ksr-mysql:/tmp/ksr_shop.sql
-    docker exec -it ksr-mysql mysql -uroot -p -e "SOURCE /tmp/ksr_shop.sql"
+    docker cp ksr_mart.sql ksr-mysql:/tmp/ksr_mart.sql
+    docker exec -it ksr-mysql mysql -uroot -p -e "SOURCE /tmp/ksr_mart.sql"
     ```
 
-The script is **safe to re-run**: it deletes and recreates `ksr_shop`, so if you mess up your data while practising, just run it again to reset everything.
+The script is **safe to re-run**: it deletes and recreates `ksr_mart`, so if you mess up your data while practising, just run it again to reset everything.
 
 It creates six tables:
 
@@ -219,7 +219,7 @@ SHOW DATABASES;
 | Database           |
 +--------------------+
 | information_schema |
-| ksr_shop           |
+| ksr_mart           |
 | mysql              |
 | performance_schema |
 | sys                |
@@ -231,14 +231,14 @@ SHOW DATABASES;
 Choose the database to work in:
 
 ```{ .sql .no-run }
-USE ksr_shop;
+USE ksr_mart;
 ```
 
 ```{ .text .output }
 Database changed
 ```
 
-After `USE`, every query runs against `ksr_shop` until you switch again. Confirm which database is active:
+After `USE`, every query runs against `ksr_mart` until you switch again. Confirm which database is active:
 
 ```sql
 SELECT DATABASE();
@@ -248,7 +248,7 @@ SELECT DATABASE();
 +------------+
 | DATABASE() |
 +------------+
-| ksr_shop   |
+| ksr_mart   |
 +------------+
 ```
 
@@ -260,7 +260,7 @@ SHOW TABLES;
 
 ```{ .text .output }
 +--------------------+
-| Tables_in_ksr_shop |
+| Tables_in_ksr_mart |
 +--------------------+
 | categories         |
 | customers          |
@@ -359,23 +359,23 @@ SELECT * FROM products LIMIT 5;
     ERROR 1046 (3D000): No database selected
     ```
 
-    Run `USE ksr_shop;` first, or write the database name before the table: `SELECT * FROM ksr_shop.products;`. In Workbench you can also double-click the schema name to make it the default (it turns bold).
+    Run `USE ksr_mart;` first, or write the database name before the table: `SELECT * FROM ksr_mart.products;`. In Workbench you can also double-click the schema name to make it the default (it turns bold).
 
 ## Optional: Creating an Application User
 
 You don't need this section for the next lessons, so you can skip it today and come back later. It shows a habit every real project follows.
 
-Applications should never log in as `root`. Create a separate user that can only work with `ksr_shop`:
+Applications should never log in as `root`. Create a separate user that can only work with `ksr_mart`:
 
 ```{ .sql .no-run }
 CREATE USER 'ksr_app'@'localhost' IDENTIFIED BY 'Str0ng#Pass2026';
-GRANT SELECT, INSERT, UPDATE, DELETE ON ksr_shop.* TO 'ksr_app'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE ON ksr_mart.* TO 'ksr_app'@'localhost';
 ```
 
-Now `mysql -u ksr_app -p ksr_shop` logs in with only those permissions. This user can't drop tables, create databases or see other databases. You'll learn more about `GRANT` and `REVOKE` in [Transactions, Indexes & Users](12-transactions-indexes-users.md).
+Now `mysql -u ksr_app -p ksr_mart` logs in with only those permissions. This user can't drop tables, create databases or see other databases. You'll learn more about `GRANT` and `REVOKE` in [Transactions, Indexes & Users](12-transactions-indexes-users.md).
 
 !!! realworld "In Real Projects"
-    Backend apps read their database settings (host, port, user, password, database name) from **environment variables**, never from code committed to GitHub. A typical FastAPI or Spring Boot project has a connection string like `mysql://ksr_app:password@localhost:3306/ksr_shop` stored in a `.env` file or the server's configuration.
+    Backend apps read their database settings (host, port, user, password, database name) from **environment variables**, never from code committed to GitHub. A typical FastAPI or Spring Boot project has a connection string like `mysql://ksr_app:password@localhost:3306/ksr_mart` stored in a `.env` file or the server's configuration.
 
 ## Troubleshooting
 
@@ -386,16 +386,16 @@ Now `mysql -u ksr_app -p ksr_shop` logs in with only those permissions. This use
 | `ERROR 2002 (HY000): Can't connect to local MySQL server` | The server isn't running | Windows: Services → start **MySQL84**. macOS: System Settings → MySQL → Start, or `brew services start mysql@8.4`. Docker: `docker start ksr-mysql` |
 | `ERROR 2003 ... (10061)` / connection refused | Wrong port, or a firewall | Check the port (default 3306) |
 | Port 3306 already in use | Another MySQL or MariaDB is running | Stop the other service, or install on port 3307 |
-| `ERROR 1046 (3D000): No database selected` | No `USE` statement | `USE ksr_shop;` |
-| `The '<' operator is reserved for future use` | You ran the one-line load command in PowerShell | Log in with `mysql -u root -p`, then run `SOURCE ksr_shop.sql;` |
-| `Failed to open file 'ksr_shop.sql'` | The terminal is not in the folder that holds the file | `cd` to that folder before logging in, or give the full path using forward slashes: `SOURCE C:/Users/you/Downloads/ksr_shop.sql;` |
+| `ERROR 1046 (3D000): No database selected` | No `USE` statement | `USE ksr_mart;` |
+| `The '<' operator is reserved for future use` | You ran the one-line load command in PowerShell | Log in with `mysql -u root -p`, then run `SOURCE ksr_mart.sql;` |
+| `Failed to open file 'ksr_mart.sql'` | The terminal is not in the folder that holds the file | `cd` to that folder before logging in, or give the full path using forward slashes: `SOURCE C:/Users/you/Downloads/ksr_mart.sql;` |
 | The prompt shows `->` and nothing happens | The statement has no `;` yet | Type `;` and press Enter, or `\c` to cancel |
 | Workbench can't find tables after loading the script | Schema list not refreshed | Right-click Schemas → **Refresh All** |
 
 ## Practice Exercises
 
 1. Install MySQL Server and Workbench, and connect with both the CLI and Workbench.
-2. Download and run `ksr_shop.sql`. Run `SHOW TABLES;` and confirm you see 6 tables.
+2. Download and run `ksr_mart.sql`. Run `SHOW TABLES;` and confirm you see 6 tables.
 3. Run `DESCRIBE products;`. Which columns can be NULL? Which column is the primary key?
 4. Use `SHOW CREATE TABLE orders;` and find the line that defines the foreign key.
 5. Run `SELECT * FROM employees;` and count how many employees work in Engineering.
@@ -408,7 +408,7 @@ Now `mysql -u ksr_app -p ksr_shop` logs in with only those permissions. This use
     -- mysql --version   shows a line starting with: mysql  Ver 8.4
 
     -- 2
-    USE ksr_shop;
+    USE ksr_mart;
     SHOW TABLES;            -- categories, customers, employees, order_items, orders, products
 
     -- 3

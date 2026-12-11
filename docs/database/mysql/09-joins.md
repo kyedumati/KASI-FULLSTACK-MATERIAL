@@ -16,7 +16,7 @@ description: Combining tables with INNER, LEFT, RIGHT, FULL (emulated), CROSS an
     - Join three or more tables and summarise the result with `GROUP BY`
     - Find "missing" data (customers who never ordered) and avoid the classic join mistakes
 
-**Prerequisites:** [Database Design](08-database-design.md) and [Aggregations](06-aggregations-group-by.md). Use a fresh `ksr_shop`.
+**Prerequisites:** [Database Design](08-database-design.md) and [Aggregations](06-aggregations-group-by.md). Use a fresh `ksr_mart`.
 
 ## Why Joins?
 
@@ -240,7 +240,7 @@ Any `RIGHT JOIN` can be rewritten as a `LEFT JOIN` by swapping the table order, 
 
 ### FULL OUTER JOIN (emulated)
 
-A full outer join keeps **all rows from both** tables. MySQL doesn't support `FULL OUTER JOIN`, so you combine a LEFT and a RIGHT join with `UNION`. Let's make an example where both sides have unmatched rows: a product with no category isn't possible in ksr_shop (the foreign key forbids it), so we'll compare employees and the departments in a small list:
+A full outer join keeps **all rows from both** tables. MySQL doesn't support `FULL OUTER JOIN`, so you combine a LEFT and a RIGHT join with `UNION`. Let's make an example where both sides have unmatched rows: a product with no category isn't possible in ksr_mart (the foreign key forbids it), so we'll compare employees and the departments in a small list:
 
 ```sql
 WITH departments AS (
@@ -552,7 +552,7 @@ Asha has **3** orders, but the result says **6**: each of her orders has 2 item 
 
 ### Shortcut syntax: USING and NATURAL JOIN
 
-When both columns have the **same name**, `USING (col)` is a shorthand for `ON a.col = b.col`. `NATURAL JOIN` joins automatically on **all** columns with matching names. Avoid it: in ksr_shop both `customers` and `orders` have `id`, so a natural join would match `customers.id = orders.id`, which is wrong and silently returns rubbish.
+When both columns have the **same name**, `USING (col)` is a shorthand for `ON a.col = b.col`. `NATURAL JOIN` joins automatically on **all** columns with matching names. Avoid it: in ksr_mart both `customers` and `orders` have `id`, so a natural join would match `customers.id = orders.id`, which is wrong and silently returns rubbish.
 
 ## Common Mistakes
 
@@ -569,7 +569,7 @@ When both columns have the **same name**, `USING (col)` is a shorthand for `ON a
 
 ## Practice Exercises
 
-Use a fresh `ksr_shop`.
+Use a fresh `ksr_mart`.
 
 **Easy**
 

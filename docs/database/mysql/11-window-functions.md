@@ -485,7 +485,7 @@ Logical order: `FROM → WHERE → GROUP BY → HAVING → window functions → 
 
 ## Practice Exercises
 
-Use a fresh `ksr_shop`.
+Use a fresh `ksr_mart`.
 
 **Easy**
 

@@ -593,7 +593,7 @@ SELECT city FROM customers WHERE city = 'Pune';
 
 ## Practice Exercises
 
-Use a fresh `ksr_shop`.
+Use a fresh `ksr_mart`.
 
 **Easy**
 
